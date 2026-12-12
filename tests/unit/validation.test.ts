@@ -84,3 +84,57 @@ describe("helpers", () => {
     expect(todayInTimezone("Asia/Kolkata", new Date("2026-12-12T20:00:00Z"))).toBe("2026-12-13");
   });
 });
+
+import { zonedToUtc, addDays } from "@/lib/dates";
+import { upiPayLink } from "@/lib/payments/upi";
+import { productSchema, simulatorOrderSchema, slotSchema } from "@/lib/validation/commerce";
+import { ORDER_TRANSITIONS, TRANSITION_PERMISSION, friendlyOrderError } from "@/lib/orders";
+import { summarizeOrders } from "@/lib/customers";
+
+describe("phase 2 helpers", () => {
+  it("converts business-local times to UTC", () => {
+    expect(zonedToUtc("2026-12-12", "12:00", "Asia/Kolkata").toISOString()).toBe("2026-12-12T06:30:00.000Z");
+    expect(zonedToUtc("2026-07-01", "09:00", "Europe/London").toISOString()).toBe("2026-07-01T08:00:00.000Z");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("builds a UPI link with a 2-decimal amount", () => {
+    const link = upiPayLink({ upiId: "jkt@okaxis", payeeName: "JKT's Panwich", amountPaise: 34800, note: "Order #1001" });
+    expect(link.startsWith("upi://pay?")).toBe(true);
+    const params = new URLSearchParams(link.split("?")[1]);
+    expect(params.get("pa")).toBe("jkt@okaxis");
+    expect(params.get("am")).toBe("348.00");
+    expect(params.get("cu")).toBe("INR");
+  });
+
+  it("validates products, slots and simulator orders", () => {
+    expect(productSchema.parse({ name: "Panwich", price_rupees: "149", status: "active", description: "", category_id: "", sku: "", image_url: "", prep_instructions: "" }))
+      .toMatchObject({ category_id: null, sku: null, price_rupees: 149 });
+    expect(slotSchema.safeParse({ method: "pickup", slot_date: "2026-12-12", start_time: "13:00", end_time: "12:00", capacity: "5" }).success).toBe(false);
+    const base = { idempotency_key: "sim_12345678", phone: "+91 98000 00001", name: "Asha", method: "delivery", slot_id: crypto.randomUUID(), address: "", notes: "", items: [{ product_id: crypto.randomUUID(), quantity: 1 }] };
+    expect(simulatorOrderSchema.safeParse(base).success).toBe(false); // delivery needs address
+    expect(simulatorOrderSchema.parse({ ...base, address: "12 MG Road" }).phone).toBe("+919800000001");
+  });
+
+  it("dashboard transitions are a subset of the allowed ones", () => {
+    for (const [to] of Object.entries(TRANSITION_PERMISSION)) {
+      expect(Object.values(ORDER_TRANSITIONS).some((targets) => targets.includes(to as never))).toBe(true);
+    }
+    expect(TRANSITION_PERMISSION.confirmed).toBeUndefined(); // payment approval is Phase 3
+  });
+
+  it("maps database errors to readable messages", () => {
+    expect(friendlyOrderError("slot_unavailable: that slot is full or closed")).toMatch(/slot is full/);
+    expect(friendlyOrderError("invalid_order: delivery address required")).toBe("delivery address required");
+    expect(friendlyOrderError("weird")).toMatch(/Something went wrong/);
+  });
+
+  it("only counts confirmed-or-later orders as spend", () => {
+    const s = summarizeOrders([
+      { status: "completed", total_paise: 1000, created_at: "2026-12-01T00:00:00Z" },
+      { status: "payment_pending", total_paise: 5000, created_at: "2026-12-05T00:00:00Z" },
+      { status: "cancelled", total_paise: 7000, created_at: "2026-12-03T00:00:00Z" },
+    ]);
+    expect(s).toEqual({ count: 3, valuePaise: 1000, lastOrderAt: "2026-12-05T00:00:00Z" });
+  });
+});

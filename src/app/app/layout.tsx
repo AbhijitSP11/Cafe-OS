@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { AppShell } from "@/components/app/shell";
-import { TENANT_NAV } from "@/components/app/nav";
+import { SIMULATOR_NAV, TENANT_NAV } from "@/components/app/nav";
+import { simulatorEnabled } from "@/lib/simulator";
 import { requireTenant } from "@/lib/auth/context";
 import { switchTenant } from "./actions";
 
@@ -10,7 +11,7 @@ export const instant = false;
 
 export default async function TenantLayout({ children }: LayoutProps<"/app">) {
   const ctx = await requireTenant();
-  const nav = TENANT_NAV.filter((i) => ctx.permissions.has(i.permission));
+  const nav = [...TENANT_NAV, ...(simulatorEnabled() ? [SIMULATOR_NAV] : [])].filter((i) => ctx.permissions.has(i.permission));
 
   const header = (
     <div className="rounded-lg border border-border p-3">

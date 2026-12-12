@@ -58,6 +58,12 @@ const weekHours = Object.fromEntries(
   ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, { open: d !== "mon", from: "11:00", to: "21:30" }]),
 );
 
+function addDaysIso(date: string, days: number) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 function todayIST() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 }
@@ -87,25 +93,62 @@ async function main() {
   const demo = await tenant("demo-bakery", "Demo Bakery", "onboarding", { owner_name: "Demo Owner" });
   await member(demo, await user("owner@demo.test", "Demo Owner"), "owner", "Demo Owner");
 
-  const products = [
-    { sku: "PW-CLASSIC", name: "Classic Panwich", price_paise: 14900, capacity: 40 },
-    { sku: "PW-PANEER", name: "Paneer Tikka Panwich", price_paise: 17900, capacity: 30 },
-    { sku: "PW-NUTELLA", name: "Nutella Banana Panwich", price_paise: 15900, capacity: 20 },
-  ];
-  for (const p of products) {
-    const { data: prod, error } = await db
-      .from("products")
-      .upsert({ tenant_id: jkt, sku: p.sku, name: p.name, price_paise: p.price_paise, status: "active" }, { onConflict: "tenant_id,sku" })
+  const categoryIds: Record<string, string> = {};
+  for (const [i, name] of ["Savoury", "Sweet"].entries()) {
+    const { data, error } = await db
+      .from("categories")
+      .upsert({ tenant_id: jkt, name, sort_order: i }, { onConflict: "tenant_id,name" })
       .select("id")
       .single();
     if (error) throw error;
-    const { error: bErr } = await db
-      .from("inventory_batches")
+    categoryIds[name] = data.id;
+  }
+
+  const products = [
+    { sku: "PW-CLASSIC", name: "Classic Panwich", price_paise: 14900, capacity: 40, category: "Savoury", description: "Butter-toasted, veggies, house chutney.", prep: "Toast 3 min per side." },
+    { sku: "PW-PANEER", name: "Paneer Tikka Panwich", price_paise: 17900, capacity: 30, category: "Savoury", description: "Smoky paneer tikka, onions, mint mayo.", prep: "Grill paneer fresh; no onions if noted." },
+    { sku: "PW-NUTELLA", name: "Nutella Banana Panwich", price_paise: 15900, capacity: 20, category: "Sweet", description: "Nutella, banana, a pinch of sea salt.", prep: "Slice banana to order." },
+  ];
+  const dates = [todayIST(), addDaysIso(todayIST(), 1)];
+  for (const p of products) {
+    const { data: prod, error } = await db
+      .from("products")
       .upsert(
-        { tenant_id: jkt, product_id: prod.id, batch_date: todayIST(), total_capacity: p.capacity },
-        { onConflict: "product_id,batch_date", ignoreDuplicates: true },
-      );
-    if (bErr) throw bErr;
+        { tenant_id: jkt, sku: p.sku, name: p.name, description: p.description, prep_instructions: p.prep, category_id: categoryIds[p.category], price_paise: p.price_paise, status: "active" },
+        { onConflict: "tenant_id,sku" },
+      )
+      .select("id")
+      .single();
+    if (error) throw error;
+    for (const date of dates) {
+      const { error: bErr } = await db
+        .from("inventory_batches")
+        .upsert(
+          { tenant_id: jkt, product_id: prod.id, batch_date: date, total_capacity: p.capacity },
+          { onConflict: "product_id,batch_date", ignoreDuplicates: true },
+        );
+      if (bErr) throw bErr;
+    }
+  }
+
+  // Pickup and delivery slots for today and tomorrow (IST), skipped if they already exist.
+  for (const date of dates) {
+    const { count } = await db.from("fulfilment_slots").select("id", { count: "exact", head: true }).eq("tenant_id", jkt).eq("slot_date", date);
+    if (count) continue;
+    const rows = [];
+    for (const [from, to] of [["12:00", "13:00"], ["13:00", "14:00"], ["19:00", "20:00"], ["20:00", "21:00"]]) {
+      for (const method of ["pickup", "delivery"] as const) {
+        const starts = new Date(`${date}T${from}:00+05:30`);
+        rows.push({
+          tenant_id: jkt, method, slot_date: date,
+          starts_at: starts.toISOString(), ends_at: new Date(`${date}T${to}:00+05:30`).toISOString(),
+          capacity: method === "pickup" ? 10 : 6,
+          cutoff_at: new Date(starts.getTime() - 30 * 60_000).toISOString(),
+        });
+      }
+    }
+    const { error } = await db.from("fulfilment_slots").insert(rows);
+    if (error) throw error;
   }
 
   console.log("Seeded. Sign in with any of these (password = DEV_SEED_PASSWORD):");

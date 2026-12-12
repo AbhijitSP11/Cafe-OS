@@ -95,3 +95,72 @@ export function reserve(tenantId: string, holdKey: string, items: { batch_id: st
 }
 
 export const holdKey = () => `hold_${randomUUID()}`;
+
+export async function createSlot(
+  tenantId: string,
+  capacity: number,
+  opts: { method?: "pickup" | "delivery"; cutoffAt?: string | null; status?: string } = {},
+) {
+  const { rows } = await pool.query(
+    `insert into public.fulfilment_slots (tenant_id, method, slot_date, starts_at, ends_at, capacity, cutoff_at, status)
+     values ($1, $2, current_date, now() + interval '2 hours', now() + interval '3 hours', $3, $4, $5) returning id`,
+    [tenantId, opts.method ?? "pickup", capacity, opts.cutoffAt ?? null, opts.status ?? "open"],
+  );
+  return rows[0].id as string;
+}
+
+export async function slotCounts(slotId: string) {
+  const { rows } = await pool.query(
+    "select capacity, reserved_count, committed_count from public.fulfilment_slots where id = $1",
+    [slotId],
+  );
+  return rows[0] as { capacity: number; reserved_count: number; committed_count: number };
+}
+
+export async function enableDelivery(tenantId: string, feePaise = 4000) {
+  await pool.query(
+    "update public.tenant_settings set delivery_enabled = true, delivery_fee_paise = $2 where tenant_id = $1",
+    [tenantId, feePaise],
+  );
+}
+
+export function placeOrder(args: {
+  tenantId: string;
+  key?: string;
+  phone?: string;
+  name?: string;
+  items: { product_id: string; quantity: number }[];
+  method?: "pickup" | "delivery";
+  slotId: string;
+  address?: string | null;
+  notes?: string | null;
+}) {
+  return asService(async (c) => {
+    const { rows } = await c.query(
+      "select * from public.place_order($1, $2, $3::jsonb, $4::jsonb, $5, $6, $7, $8, 'simulator')",
+      [
+        args.tenantId,
+        args.key ?? holdKey(),
+        JSON.stringify({ phone: args.phone ?? "+919800000001", name: args.name ?? "Asha" }),
+        JSON.stringify(args.items),
+        args.method ?? "pickup",
+        args.slotId,
+        args.address ?? null,
+        args.notes ?? null,
+      ],
+    );
+    return rows[0];
+  });
+}
+
+export function transition(tenantId: string, orderId: string, to: string, note: string | null = null) {
+  return asService(async (c) => {
+    const { rows } = await c.query("select * from public.transition_order($1, $2, $3, 'owner', null, $4)", [
+      tenantId,
+      orderId,
+      to,
+      note,
+    ]);
+    return rows[0];
+  });
+}

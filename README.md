@@ -9,8 +9,8 @@ Multi-tenant SaaS: one codebase, configured per business. Pilot tenant: JKT's Pa
 
 | Phase | Scope | State |
 |---|---|---|
-| 1. Foundation | Project structure, auth, tenants, roles, onboarding, business settings | **Done (this PR)** |
-| 2. Commerce | Menu, batches UI, reservations, slots, orders | Reservation engine + job queue already in the database |
+| 1. Foundation | Project structure, auth, tenants, roles, onboarding, business settings | Done (PR #1) |
+| 2. Commerce | Menu, batches, slots, atomic checkout, orders, customers, worker, dev simulator | **Done (PR #2)** |
 | 3. Payments & Kitchen | UPI evidence, manual verification, kitchen board | — |
 | 4. WhatsApp | Meta Cloud API, webhooks, notifications | — |
 | 5. Reporting | Metrics, daily and nightly summaries | — |
@@ -24,9 +24,13 @@ Requires Node 22, pnpm, and Docker (for the local Supabase stack).
 pnpm install
 pnpm db:start                 # local Supabase; applies supabase/migrations
 cp .env.example .env.local    # paste the anon + service_role keys printed by db:start
-pnpm seed:dev                 # admin, JKT's Panwich (owner + staff), a second tenant
+pnpm seed:dev                 # admin, JKT's Panwich (owner + staff, menu, batches, slots), a second tenant
 pnpm dev
+pnpm worker                   # in another terminal: expires unpaid orders, runs background jobs
 ```
+
+Then sign in as the owner and open **Order simulator** to place an order the way a WhatsApp customer will.
+The simulator is development-only: it is off in production builds unless `ENABLE_DEV_SIMULATOR=1`.
 
 Seed accounts (password is `DEV_SEED_PASSWORD` from `.env.local`):
 
@@ -55,6 +59,17 @@ pnpm lint && pnpm typecheck && pnpm build
 - **Concurrency:** 25 simultaneous requests for the last unit produce exactly one reservation; 30 requests for 10 units produce 10.
 - **Reservation lifecycle:** all-or-nothing carts, idempotent hold keys, cut-off/paused/draft rejection, idempotent expiry, reserved→committed without double counting, expired holds revalidated (never silently confirmed), release/cancel, capacity can't drop below what's held.
 - **Jobs:** one expiry job per hold, `SKIP LOCKED` claims never overlap, exponential backoff then dead-letter.
+- **Checkout (`place_order`):** stock + slot reserved in one transaction, prices snapshotted, 5 identical requests → 1 order, full slots and the last unit can't be oversold under concurrency, wrong tenant/method/cut-off rejected, one customer per phone.
+- **Order state machine (`transition_order`):** illegal moves rejected, cancel releases stock and slot, confirm commits exactly once, expired orders are never silently confirmed, expiry is idempotent, staff can read orders but not the customer directory.
+
+## Background jobs
+
+Production needs one of these running:
+
+- `pnpm worker`: a long-running process (any Node host). Safe to run several.
+- or `GET /api/cron/jobs` every minute with `Authorization: Bearer $CRON_SECRET` (Vercel Cron, Supabase Cron + pg_net, or any scheduler).
+
+Either one claims due jobs from `background_jobs` and also sweeps overdue holds, so a lost job can't leave stock reserved.
 
 ## Architecture
 
@@ -67,7 +82,10 @@ src/
   lib/supabase/            server (user, RLS) / admin (service role) / browser clients
   lib/validation/          zod schemas shared by actions and tests
   app/(auth)/              login, forgot/reset password
-  app/app/                 business dashboard (Overview, Orders, Menu, … Settings, Team)
+  app/app/                 business dashboard (Overview, Orders, Menu, Inventory, Customers, Settings, Team, Simulator)
+  app/api/cron/jobs        job runner endpoint for schedulers
+  lib/jobs/runner.ts       job handlers (shared by the cron route and scripts/worker.ts)
+  lib/orders.ts            status labels, transition mirror, role → transition permissions
   app/admin/               platform admin (Businesses, onboarding, activation)
 supabase/migrations/       schema, RLS, reservation + job functions
 tests/db, tests/unit       vitest suites
