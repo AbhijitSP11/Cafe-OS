@@ -1,0 +1,121 @@
+/**
+ * Development seed: platform admin, JKT's Panwich (pilot) with owner + kitchen
+ * staff, products and today's batches, plus a second tenant to prove
+ * isolation. Idempotent. Never run against production.
+ *
+ *   pnpm seed:dev
+ */
+import { createClient } from "@supabase/supabase-js";
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const password = process.env.DEV_SEED_PASSWORD;
+if (!serviceKey || !password) {
+  console.error("Set SUPABASE_SERVICE_ROLE_KEY and DEV_SEED_PASSWORD (see .env.example).");
+  process.exit(1);
+}
+if (!/127\.0\.0\.1|localhost/.test(url) && process.env.ALLOW_REMOTE_SEED !== "1") {
+  console.error(`Refusing to seed non-local Supabase at ${url}. Set ALLOW_REMOTE_SEED=1 for a staging project.`);
+  process.exit(1);
+}
+
+const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+async function user(email: string, name: string) {
+  const { data: list } = await db.auth.admin.listUsers({ perPage: 200 });
+  const found = list?.users.find((u) => u.email === email);
+  if (found) return found.id;
+  const { data, error } = await db.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { display_name: name },
+  });
+  if (error) throw error;
+  return data.user.id;
+}
+
+async function tenant(slug: string, name: string, status: "active" | "onboarding", settings: Record<string, unknown>) {
+  const { data, error } = await db
+    .from("tenants")
+    .upsert({ slug, name, status, activated_at: status === "active" ? new Date().toISOString() : null }, { onConflict: "slug" })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { error: sErr } = await db.from("tenant_settings").upsert({ tenant_id: data.id, ...settings });
+  if (sErr) throw sErr;
+  return data.id as string;
+}
+
+async function member(tenantId: string, userId: string, role: "owner" | "staff", display_name: string) {
+  const { error } = await db
+    .from("tenant_users")
+    .upsert({ tenant_id: tenantId, user_id: userId, role, status: "active", display_name }, { onConflict: "tenant_id,user_id" });
+  if (error) throw error;
+}
+
+const weekHours = Object.fromEntries(
+  ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, { open: d !== "mon", from: "11:00", to: "21:30" }]),
+);
+
+function todayIST() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+async function main() {
+  const adminId = await user("admin@batchflow.test", "Platform Admin");
+  await db.from("platform_admins").upsert({ user_id: adminId });
+
+  const jkt = await tenant("jkts-panwich", "JKT's Panwich", "active", {
+    owner_name: "JKT",
+    category: "Home kitchen",
+    description: "Small-batch panwiches, made fresh daily.",
+    contact_phone: "+919800000000",
+    contact_email: "owner@jkts.test",
+    address: "Andheri West, Mumbai",
+    operating_hours: weekHours,
+    upi_id: "jktspanwich@okaxis",
+    upi_payee_name: "JKT's Panwich",
+    pickup_enabled: true,
+    delivery_enabled: true,
+    delivery_fee_paise: 4000,
+    service_area: "Within 5 km of Andheri West",
+  });
+  await member(jkt, await user("owner@jkts.test", "JKT"), "owner", "JKT");
+  await member(jkt, await user("staff@jkts.test", "Kitchen Staff"), "staff", "Kitchen Staff");
+
+  const demo = await tenant("demo-bakery", "Demo Bakery", "onboarding", { owner_name: "Demo Owner" });
+  await member(demo, await user("owner@demo.test", "Demo Owner"), "owner", "Demo Owner");
+
+  const products = [
+    { sku: "PW-CLASSIC", name: "Classic Panwich", price_paise: 14900, capacity: 40 },
+    { sku: "PW-PANEER", name: "Paneer Tikka Panwich", price_paise: 17900, capacity: 30 },
+    { sku: "PW-NUTELLA", name: "Nutella Banana Panwich", price_paise: 15900, capacity: 20 },
+  ];
+  for (const p of products) {
+    const { data: prod, error } = await db
+      .from("products")
+      .upsert({ tenant_id: jkt, sku: p.sku, name: p.name, price_paise: p.price_paise, status: "active" }, { onConflict: "tenant_id,sku" })
+      .select("id")
+      .single();
+    if (error) throw error;
+    const { error: bErr } = await db
+      .from("inventory_batches")
+      .upsert(
+        { tenant_id: jkt, product_id: prod.id, batch_date: todayIST(), total_capacity: p.capacity },
+        { onConflict: "product_id,batch_date", ignoreDuplicates: true },
+      );
+    if (bErr) throw bErr;
+  }
+
+  console.log("Seeded. Sign in with any of these (password = DEV_SEED_PASSWORD):");
+  console.log("  admin@batchflow.test  platform admin");
+  console.log("  owner@jkts.test       JKT's Panwich owner");
+  console.log("  staff@jkts.test       JKT's Panwich kitchen staff");
+  console.log("  owner@demo.test       Demo Bakery owner (onboarding)");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

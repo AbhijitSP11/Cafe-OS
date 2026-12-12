@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* Dark-first theme (BRD §10). Light theme tokens can be added under .light. */
+:root {
+  --background: oklch(0.145 0.004 260);
+  --foreground: oklch(0.96 0.003 260);
+  --card: oklch(0.18 0.005 260);
+  --card-foreground: var(--foreground);
+  --muted: oklch(0.24 0.006 260);
+  --muted-foreground: oklch(0.7 0.01 260);
+  --accent: oklch(0.26 0.008 260);
+  --accent-foreground: var(--foreground);
+  --secondary: oklch(0.26 0.008 260);
+  --secondary-foreground: var(--foreground);
+  --primary: oklch(0.72 0.17 50);
+  --primary-foreground: oklch(0.18 0.03 50);
+  --destructive: oklch(0.6 0.2 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.28 0.006 260);
+  --input: oklch(0.32 0.008 260);
+  --ring: oklch(0.72 0.17 50);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
