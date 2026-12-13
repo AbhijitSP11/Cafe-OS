@@ -111,7 +111,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
         </Card>
 
         <Card className="self-start">
-          <CardHeader><CardTitle className="text-base">Add a batch</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Add a batch</CardTitle></CardHeader>
           <CardContent>
             {available.length ? (
               <ActionForm action={createBatch} resetOnSuccess>
@@ -177,7 +177,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
         </Card>
 
         <Card className="self-start">
-          <CardHeader><CardTitle className="text-base">Add a slot</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Add a slot</CardTitle></CardHeader>
           <CardContent>
             <ActionForm action={createSlot} resetOnSuccess>
               <input type="hidden" name="slot_date" value={date} />

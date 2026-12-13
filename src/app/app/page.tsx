@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { CheckCircle2, Circle } from "lucide-react";
+import { Boxes, CheckCircle2, ChevronRight, Circle, Clock3, Receipt, Utensils } from "lucide-react";
+import { StatCard } from "@/components/app/stat-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, todayInTimezone, zonedToUtc } from "@/lib/dates";
+import { addDays, formatDate, todayInTimezone, zonedToUtc } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
 import { VALUE_STATUSES } from "@/lib/customers";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Overview" };
 
@@ -73,83 +75,120 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
   ];
 
   const canSeeInventory = ctx.permissions.has("inventory.manage");
+  const doneCount = checklist.filter((c) => c.done).length;
 
   return (
     <>
-      <PageHeader title="Overview" description={`Today, ${today}`} />
+      <PageHeader
+        eyebrow={<span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-success shadow-[0_0_0_3px_oklch(0.76_0.15_158/0.2)]" />Today · {formatDate(today)}</span>}
+        title={ctx.tenant.name}
+        description="Here is how today is shaping up across orders, payments and production."
+      />
       {denied ? (
-        <p role="alert" className="mb-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <p role="alert" className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
           Your role doesn&apos;t have access to that page.
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
           label="Remaining batch capacity"
-          value={cap.total ? `${remaining} / ${cap.total}` : "No batches"}
+          icon={Boxes}
+          tone="amber"
+          value={cap.total ? String(remaining) : "No batches"}
+          unit={cap.total ? `/ ${cap.total}` : undefined}
+          progress={cap.total ? { committed: cap.committed / cap.total, reserved: cap.reserved / cap.total } : undefined}
           hint={cap.total ? `${cap.reserved} reserved · ${cap.committed} confirmed` : "No production batches for today"}
           href={canSeeInventory ? "/app/inventory" : undefined}
         />
-        <Metric label="Active products" value={String(activeProducts ?? 0)} href={ctx.permissions.has("menu.manage") ? "/app/menu" : undefined} />
-        <Metric
+        <StatCard label="Active products" icon={Utensils} tone="violet" value={String(activeProducts ?? 0)} hint="Available for customers to order" href={ctx.permissions.has("menu.manage") ? "/app/menu" : undefined} />
+        <StatCard
           label="Today's orders"
+          icon={Receipt}
+          tone="emerald"
           value={canSeeOrders ? String(orders.length) : "—"}
           hint={ctx.permissions.has("reports.view") ? `${formatPaise(confirmedSales)} confirmed sales` : undefined}
           href={canSeeOrders ? "/app/orders?status=all" : undefined}
         />
-        <Metric
+        <StatCard
           label="Awaiting payment"
+          icon={Clock3}
+          tone="sky"
           value={canSeeOrders ? String(awaitingPayment) : "—"}
           hint="Not counted as sales until you verify payment"
           href={canSeeOrders ? "/app/orders?status=payment_pending" : undefined}
         />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader>
-            <CardTitle>Setup checklist</CardTitle>
-            <CardDescription>What&apos;s left before customers can order.</CardDescription>
+          <CardHeader className="flex-row items-start justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <CardTitle>Setup checklist</CardTitle>
+              <CardDescription>What&apos;s left before customers can order.</CardDescription>
+            </div>
+            <span className="shrink-0 rounded-full border border-border bg-white/[0.04] px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
+              {doneCount} of {checklist.length} done
+            </span>
           </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-2">
-              {checklist.map((item) => (
-                <li key={item.label} className="flex items-center gap-2 text-sm">
-                  {item.done ? (
-                    <CheckCircle2 className="size-4 text-emerald-400" aria-label="Done" />
-                  ) : (
-                    <Circle className="size-4 text-muted-foreground" aria-label="Not done" />
-                  )}
-                  {item.href && !item.done && ctx.permissions.has("settings.manage") ? (
-                    <Link href={item.href} className="underline-offset-4 hover:underline">{item.label}</Link>
-                  ) : (
-                    <span className={item.done ? "text-muted-foreground" : undefined}>{item.label}</span>
-                  )}
-                </li>
-              ))}
+          <CardContent className="flex flex-col gap-4">
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${doneCount} of ${checklist.length} steps done`}>
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-amber-300" style={{ width: `${(doneCount / checklist.length) * 100}%` }} />
+            </div>
+            <ul className="flex flex-col gap-1.5">
+              {checklist.map((item) => {
+                const linked = item.href && !item.done && ctx.permissions.has("settings.manage");
+                const body = (
+                  <>
+                    {item.done ? (
+                      <CheckCircle2 className="size-[1.125rem] shrink-0 text-success" aria-label="Done" />
+                    ) : (
+                      <Circle className="size-[1.125rem] shrink-0 text-muted-foreground/60" aria-label="Not done" />
+                    )}
+                    <span className={cn("flex-1", item.done && "text-muted-foreground line-through decoration-muted-foreground/40")}>{item.label}</span>
+                    {linked ? <ChevronRight className="size-4 text-muted-foreground" aria-hidden /> : null}
+                  </>
+                );
+                const cls = cn(
+                  "flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm",
+                  item.done ? "border-transparent bg-white/[0.02]" : "border-border bg-white/[0.035]",
+                );
+                return (
+                  <li key={item.label}>
+                    {linked ? (
+                      <Link href={item.href!} className={cn(cls, "transition-colors hover:border-primary/40 hover:bg-primary/[0.06]")}>{body}</Link>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="self-start">
           <CardHeader>
             <CardTitle>Business status</CardTitle>
+            <CardDescription>Channels and fulfilment at a glance.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3 text-sm">
-            <Row label="Workspace">
-              <Badge variant={ctx.tenant.status === "active" ? "success" : "warning"} className="capitalize">
-                {ctx.tenant.status}
-              </Badge>
-            </Row>
-            <Row label="WhatsApp">
-              <Badge variant={settings?.whatsapp_status === "production" ? "success" : "secondary"}>
-                {WHATSAPP_LABEL[(settings?.whatsapp_status ?? "not_connected") as keyof typeof WHATSAPP_LABEL]}
-              </Badge>
-            </Row>
-            <Row label="Fulfilment">
-              <span className="text-muted-foreground">
-                {[settings?.pickup_enabled && "Pickup", settings?.delivery_enabled && "Delivery"].filter(Boolean).join(" · ") || "None enabled"}
-              </span>
-            </Row>
+          <CardContent className="p-0">
+            <dl className="divide-y divide-border border-t border-border text-sm">
+              <Row label="Workspace">
+                <Badge variant={ctx.tenant.status === "active" ? "success" : "warning"} className="capitalize">
+                  {ctx.tenant.status}
+                </Badge>
+              </Row>
+              <Row label="WhatsApp">
+                <Badge variant={settings?.whatsapp_status === "production" ? "success" : "secondary"}>
+                  {WHATSAPP_LABEL[(settings?.whatsapp_status ?? "not_connected") as keyof typeof WHATSAPP_LABEL]}
+                </Badge>
+              </Row>
+              <Row label="Fulfilment">
+                <span className="text-foreground/90">
+                  {[settings?.pickup_enabled && "Pickup", settings?.delivery_enabled && "Delivery"].filter(Boolean).join(" · ") || "None enabled"}
+                </span>
+              </Row>
+            </dl>
           </CardContent>
         </Card>
       </div>
@@ -157,24 +196,11 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
   );
 }
 
-function Metric({ label, value, hint, href }: { label: string; value: string; hint?: string; href?: string }) {
-  const body = (
-    <Card className={href ? "transition-colors hover:border-primary/50" : undefined}>
-      <CardHeader className="pb-2">
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-      </CardHeader>
-      {hint ? <CardContent className="text-xs text-muted-foreground">{hint}</CardContent> : null}
-    </Card>
-  );
-  return href ? <Link href={href}>{body}</Link> : body;
-}
-
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-muted-foreground">{label}</span>
-      {children}
+    <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Inbox, Search } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InitialsAvatar } from "@/components/app/avatar";
 import { OrderStatusBadge } from "@/components/app/order-status-badge";
 import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
@@ -61,13 +63,13 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
     <>
       <PageHeader title="Orders" description={`${count ?? 0} ${filter === "all" ? "total" : FILTERS.find((f) => f.key === filter)?.label.toLowerCase() ?? ORDER_STATUS_LABEL[filter as keyof typeof ORDER_STATUS_LABEL]?.toLowerCase() ?? ""}`} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <nav className="flex flex-wrap gap-1" aria-label="Filter orders">
+        <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-white/[0.025] p-1" aria-label="Filter orders">
           {FILTERS.map((f) => (
             <Link
               key={f.key}
               href={`/app/orders?status=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
               aria-current={filter === f.key ? "page" : undefined}
-              className={cn("rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent", filter === f.key && "bg-accent text-foreground")}
+              className={cn("rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground", filter === f.key && "bg-accent text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.06),0_1px_2px_0_oklch(0_0_0/0.4)]")}
             >
               {f.label}
             </Link>
@@ -76,7 +78,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
         <form className="flex gap-2">
           <input type="hidden" name="status" value={filter} />
           <label htmlFor="q" className="sr-only">Search orders</label>
-          <Input id="q" name="q" defaultValue={q} placeholder="Order #, name or phone" className="w-56" />
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input id="q" name="q" defaultValue={q} placeholder="Order #, name or phone" className="w-64 pl-9" />
+          </div>
           <Button variant="outline" type="submit">Search</Button>
         </form>
       </div>
@@ -85,7 +90,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr>
-                <th className="px-5 py-3 font-medium">Order</th>
+                <th className="px-5 py-3">Order</th>
                 <th className="font-medium">Customer</th>
                 <th className="font-medium">Slot</th>
                 <th className="font-medium">Status</th>
@@ -94,21 +99,34 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
             </thead>
             <tbody>
               {(orders ?? []).map((o) => (
-                <tr key={o.id} className="border-t border-border hover:bg-accent/40">
+                <tr key={o.id} className="border-t border-border">
                   <td className="px-5 py-3">
-                    <Link href={`/app/orders/${o.id}`} className="font-medium hover:underline">#{o.order_number}</Link>
+                    <Link href={`/app/orders/${o.id}`} className="font-mono text-[0.8125rem] font-medium tabular-nums hover:text-primary">#{o.order_number}</Link>
                     <p className="text-xs text-muted-foreground">{formatDateTime(o.created_at, tz)}</p>
                   </td>
-                  <td>
-                    {o.customer_name ?? "—"}
-                    <p className="text-xs text-muted-foreground">{o.customer_phone}</p>
+                  <td className="py-3">
+                    <div className="flex items-center gap-3">
+                      <InitialsAvatar label={o.customer_name ?? o.customer_phone} />
+                      <div className="min-w-0">
+                        <p className="truncate">{o.customer_name ?? "—"}</p>
+                        <p className="text-xs tabular-nums text-muted-foreground">{o.customer_phone}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td className="capitalize">{o.fulfilment_method} · {formatTime(o.slot_starts_at, tz)}</td>
+                  <td className="py-3"><span className="capitalize">{o.fulfilment_method}</span><p className="text-xs text-muted-foreground">{formatTime(o.slot_starts_at, tz)}</p></td>
                   <td><OrderStatusBadge status={o.status} /></td>
-                  <td className="pr-5 text-right tabular-nums">{formatPaise(o.total_paise)}</td>
+                  <td className="pr-5 text-right font-medium tabular-nums">{formatPaise(o.total_paise)}</td>
                 </tr>
               ))}
-              {!orders?.length ? <tr><td colSpan={5} className="p-10 text-center text-muted-foreground">No orders here yet.</td></tr> : null}
+              {!orders?.length ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-16 text-center">
+                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-white/[0.04] text-muted-foreground"><Inbox className="size-5" aria-hidden /></span>
+                    <p className="mt-3 font-medium">No orders here yet</p>
+                    <p className="mt-1 text-sm text-muted-foreground">New WhatsApp orders will show up in this list.</p>
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </CardContent>

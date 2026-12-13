@@ -2,29 +2,35 @@
 
 /* Dark-first theme (BRD §10). Light theme tokens can be added under .light. */
 :root {
-  --background: oklch(0.145 0.004 260);
-  --foreground: oklch(0.96 0.003 260);
-  --card: oklch(0.18 0.005 260);
+  /* "Espresso" dark theme: warm charcoal neutrals, saffron accent. */
+  --background: oklch(0.135 0.006 60);
+  --foreground: oklch(0.97 0.004 80);
+  --panel: oklch(0.162 0.007 60);
+  --card: oklch(0.192 0.008 60);
   --card-foreground: var(--foreground);
-  --muted: oklch(0.24 0.006 260);
-  --muted-foreground: oklch(0.7 0.01 260);
-  --accent: oklch(0.26 0.008 260);
+  --muted: oklch(0.235 0.009 60);
+  --muted-foreground: oklch(0.69 0.014 70);
+  --accent: oklch(0.25 0.011 60);
   --accent-foreground: var(--foreground);
-  --secondary: oklch(0.26 0.008 260);
+  --secondary: oklch(0.255 0.01 60);
   --secondary-foreground: var(--foreground);
-  --primary: oklch(0.72 0.17 50);
-  --primary-foreground: oklch(0.18 0.03 50);
-  --destructive: oklch(0.6 0.2 25);
+  --primary: oklch(0.75 0.165 58);
+  --primary-foreground: oklch(0.2 0.04 50);
+  --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.28 0.006 260);
-  --input: oklch(0.32 0.008 260);
-  --ring: oklch(0.72 0.17 50);
+  --success: oklch(0.76 0.15 158);
+  --warning: oklch(0.8 0.14 80);
+  --info: oklch(0.72 0.12 245);
+  --border: oklch(1 0 0 / 0.075);
+  --input: oklch(1 0 0 / 0.11);
+  --ring: oklch(0.75 0.165 58);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
@@ -37,6 +43,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -48,4 +57,32 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Data tables: hand-written <table>s across the app share one look. */
+@layer base {
+  thead {
+    background: oklch(1 0 0 / 0.025);
+  }
+  thead th {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  tbody tr {
+    transition: background-color 120ms ease;
+  }
+  tbody tr:hover {
+    background: oklch(1 0 0 / 0.022);
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 35%, transparent);
+  }
+}
+
+@utility surface-highlight {
+  box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.045), 0 1px 2px 0 oklch(0 0 0 / 0.35);
 }

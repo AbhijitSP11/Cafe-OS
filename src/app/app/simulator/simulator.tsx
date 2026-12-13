@@ -205,7 +205,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
       </div>
 
       <Card className="self-start">
-        <CardHeader><CardTitle className="text-base">What this exercises</CardTitle></CardHeader>
+        <CardHeader><CardTitle>What this exercises</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
           <p>Deterministic buttons and lists only, like WhatsApp interactive messages. No free-text ordering.</p>
           <p>“Confirm and reserve” calls <code className="text-foreground">place_order</code>: stock and the slot are reserved atomically, prices are snapshotted, and the order waits for payment with an expiry.</p>
