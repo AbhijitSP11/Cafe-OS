@@ -18,7 +18,7 @@ export default async function TenantLayout({ children }: LayoutProps<"/app">) {
   const header = (
     <div className="rounded-xl border border-border bg-card/60 p-2.5 surface-highlight">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-400/80 to-teal-600 text-xs font-semibold text-white shadow-[inset_0_1px_0_0_oklch(1_0_0/0.25)]">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/[0.07] text-xs font-semibold text-foreground/85 ring-1 ring-inset ring-white/10">
           {initials}
         </span>
         <div className="min-w-0 flex-1">

@@ -101,7 +101,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
               {(orders ?? []).map((o) => (
                 <tr key={o.id} className="border-t border-border">
                   <td className="px-5 py-3">
-                    <Link href={`/app/orders/${o.id}`} className="font-mono text-[0.8125rem] font-medium tabular-nums hover:text-primary">#{o.order_number}</Link>
+                    <Link href={`/app/orders/${o.id}`} className="font-mono text-[0.8125rem] font-medium tabular-nums hover:underline underline-offset-4">#{o.order_number}</Link>
                     <p className="text-xs text-muted-foreground">{formatDateTime(o.created_at, tz)}</p>
                   </td>
                   <td className="py-3">

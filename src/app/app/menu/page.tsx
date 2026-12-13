@@ -61,7 +61,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/app/menu">)
                     {g.items.map((p) => (
                       <tr key={p.id} className="border-t border-border">
                         <td className="px-5 py-3">
-                          <Link href={`/app/menu/${p.id}`} className="font-medium hover:text-primary">{p.name}</Link>
+                          <Link href={`/app/menu/${p.id}`} className="font-medium hover:underline underline-offset-4">{p.name}</Link>
                           {p.description ? <p className="line-clamp-1 text-xs text-muted-foreground">{p.description}</p> : null}
                         </td>
                         <td className="w-24 font-medium tabular-nums">{formatPaise(p.price_paise)}</td>

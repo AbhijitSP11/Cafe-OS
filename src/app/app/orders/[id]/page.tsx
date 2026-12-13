@@ -93,7 +93,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
               <ol className="relative flex flex-col gap-4 pl-6 text-sm before:absolute before:inset-y-1.5 before:left-[0.3125rem] before:w-px before:bg-border">
                 {(events ?? []).map((e) => (
                   <li key={e.id} className="relative">
-                    <span aria-hidden className="absolute -left-6 top-1 size-2.5 rounded-full border-2 border-panel bg-primary ring-1 ring-primary/40" />
+                    <span aria-hidden className="absolute -left-6 top-1 size-2.5 rounded-full border-2 border-card bg-muted-foreground ring-1 ring-white/15" />
                     <p className="font-medium">{ORDER_STATUS_LABEL[e.to_status as OrderStatus]}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(e.created_at, tz)} · {e.actor_type}
@@ -118,7 +118,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
                 </div>
               </div>
               {ctx.permissions.has("customers.view") ? (
-                <Link href={`/app/customers/${order.customer_id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline underline-offset-4">Customer history <ArrowRight className="size-3.5" aria-hidden /></Link>
+                <Link href={`/app/customers/${order.customer_id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline underline-offset-4">Customer history <ArrowRight className="size-3.5" aria-hidden /></Link>
               ) : null}
             </CardContent>
           </Card>

@@ -2,28 +2,30 @@
 
 /* Dark-first theme (BRD §10). Light theme tokens can be added under .light. */
 :root {
-  /* "Espresso" dark theme: warm charcoal neutrals, saffron accent. */
-  --background: oklch(0.135 0.006 60);
-  --foreground: oklch(0.97 0.004 80);
-  --panel: oklch(0.162 0.007 60);
-  --card: oklch(0.192 0.008 60);
+  /* "Graphite" dark theme: neutral greys, one muted indigo accent used sparingly. */
+  --background: oklch(0.145 0.003 286);
+  --foreground: oklch(0.965 0.002 286);
+  --panel: oklch(0.168 0.003 286);
+  --card: oklch(0.186 0.004 286);
   --card-foreground: var(--foreground);
-  --muted: oklch(0.235 0.009 60);
-  --muted-foreground: oklch(0.69 0.014 70);
-  --accent: oklch(0.25 0.011 60);
+  --muted: oklch(0.245 0.005 286);
+  --muted-foreground: oklch(0.665 0.01 286);
+  --accent: oklch(0.245 0.005 286);
   --accent-foreground: var(--foreground);
-  --secondary: oklch(0.255 0.01 60);
+  --secondary: oklch(0.245 0.005 286);
   --secondary-foreground: var(--foreground);
-  --primary: oklch(0.75 0.165 58);
-  --primary-foreground: oklch(0.2 0.04 50);
-  --destructive: oklch(0.62 0.2 25);
+  /* Primary actions are near-white on dark, the brand accent marks focus and selection. */
+  --primary: oklch(0.955 0.002 286);
+  --primary-foreground: oklch(0.18 0.004 286);
+  --brand: oklch(0.68 0.12 272);
+  --destructive: oklch(0.62 0.17 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.76 0.15 158);
-  --warning: oklch(0.8 0.14 80);
-  --info: oklch(0.72 0.12 245);
-  --border: oklch(1 0 0 / 0.075);
-  --input: oklch(1 0 0 / 0.11);
-  --ring: oklch(0.75 0.165 58);
+  --success: oklch(0.74 0.1 162);
+  --warning: oklch(0.8 0.1 82);
+  --info: oklch(0.73 0.09 250);
+  --border: oklch(1 0 0 / 0.07);
+  --input: oklch(1 0 0 / 0.1);
+  --ring: oklch(0.68 0.12 272);
   color-scheme: dark;
 }
 
@@ -40,6 +42,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-primary: var(--primary);
+  --color-brand: var(--brand);
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -79,7 +82,7 @@ body {
     background: oklch(1 0 0 / 0.022);
   }
   ::selection {
-    background: color-mix(in oklch, var(--primary) 35%, transparent);
+    background: color-mix(in oklch, var(--brand) 40%, transparent);
   }
 }
 

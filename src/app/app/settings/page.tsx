@@ -85,10 +85,10 @@ export default async function SettingsPage() {
               <ActionForm action={updateFulfilment}>
                 <div className="flex flex-wrap gap-6">
                   <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="pickup_enabled" defaultChecked={s.pickup_enabled} className="size-4 accent-[var(--primary)]" /> Pickup
+                    <input type="checkbox" name="pickup_enabled" defaultChecked={s.pickup_enabled} className="size-4 accent-[var(--brand)]" /> Pickup
                   </label>
                   <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="delivery_enabled" defaultChecked={s.delivery_enabled} className="size-4 accent-[var(--primary)]" /> Delivery
+                    <input type="checkbox" name="delivery_enabled" defaultChecked={s.delivery_enabled} className="size-4 accent-[var(--brand)]" /> Delivery
                   </label>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -121,7 +121,7 @@ export default async function SettingsPage() {
                   return (
                     <div key={d} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 sm:grid-cols-[8rem_auto_auto_1fr]">
                       <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name={`${d}_open`} defaultChecked={h.open} className="size-4 accent-[var(--primary)]" />
+                        <input type="checkbox" name={`${d}_open`} defaultChecked={h.open} className="size-4 accent-[var(--brand)]" />
                         {DAY_LABEL[d]}
                       </label>
                       <Input type="time" name={`${d}_from`} defaultValue={h.from} aria-label={`${DAY_LABEL[d]} opens`} className="w-28" />

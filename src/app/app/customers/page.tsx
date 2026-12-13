@@ -75,7 +75,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
                       <div className="flex items-center gap-3">
                         <InitialsAvatar label={c.name ?? c.phone} />
                         <div className="min-w-0">
-                          <Link href={`/app/customers/${c.id}`} className="font-medium hover:text-primary">{c.name ?? "—"}</Link>
+                          <Link href={`/app/customers/${c.id}`} className="font-medium hover:underline underline-offset-4">{c.name ?? "—"}</Link>
                           <p className="text-xs tabular-nums text-muted-foreground">{c.phone}</p>
                         </div>
                       </div>

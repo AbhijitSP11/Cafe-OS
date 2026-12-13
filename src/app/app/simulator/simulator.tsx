@@ -100,7 +100,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                   {days.map((d) => (
                     <button key={d.date} type="button" role="radio" aria-checked={d.date === date}
                       onClick={() => { setDate(d.date); setCart({}); setSlotId(""); }}
-                      className={cn("rounded-full border border-border px-3 py-1 text-xs", d.date === date && "border-primary bg-primary/15 text-primary")}>
+                      className={cn("rounded-full border border-border px-3 py-1 text-xs", d.date === date && "border-brand/50 bg-brand/10 text-foreground")}>
                       {fmtDay(d.date)}
                     </button>
                   ))}
@@ -138,7 +138,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                   {slots.map((s) => (
                     <button key={s.id} type="button" role="radio" aria-checked={slotId === s.id} disabled={s.left <= 0}
                       onClick={() => setSlotId(s.id)}
-                      className={cn("flex justify-between rounded-md border border-border px-3 py-2 text-left disabled:opacity-40", slotId === s.id && "border-primary bg-primary/10")}>
+                      className={cn("flex justify-between rounded-md border border-border px-3 py-2 text-left disabled:opacity-40", slotId === s.id && "border-brand/50 bg-brand/10")}>
                       <span>{fmtTime(s.startsAt)} – {fmtTime(s.endsAt)}</span>
                       <span className="text-xs text-muted-foreground">{s.left > 0 ? `${s.left} left` : "Full"}</span>
                     </button>

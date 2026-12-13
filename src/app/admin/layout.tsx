@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       root="/admin"
       header={
         <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 p-2.5 surface-highlight">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-violet-400/80 to-indigo-600 text-white shadow-[inset_0_1px_0_0_oklch(1_0_0/0.25)]">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/[0.07] text-foreground/85 ring-1 ring-inset ring-white/10">
             <ShieldCheck className="size-4" />
           </span>
           <div className="min-w-0 flex-1">

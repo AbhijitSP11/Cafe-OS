@@ -21,9 +21,9 @@ export default async function AdminOverview() {
         actions={<Button asChild><Link href="/admin/businesses/new"><Plus /> Onboard a business</Link></Button>}
       />
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Active businesses" icon={Store} tone="emerald" value={String(count("active"))} hint="Live on BatchFlow" href="/admin/businesses" />
-        <StatCard label="Onboarding" icon={Rocket} tone="sky" value={String(count("onboarding"))} hint="Still in setup" href="/admin/businesses" />
-        <StatCard label="Suspended" icon={PauseCircle} tone="amber" value={String(count("suspended"))} hint="Access paused" href="/admin/businesses" />
+        <StatCard label="Active businesses" icon={Store} value={String(count("active"))} hint="Live on BatchFlow" href="/admin/businesses" />
+        <StatCard label="Onboarding" icon={Rocket} value={String(count("onboarding"))} hint="Still in setup" href="/admin/businesses" />
+        <StatCard label="Suspended" icon={PauseCircle} value={String(count("suspended"))} hint="Access paused" href="/admin/businesses" />
       </div>
     </>
   );

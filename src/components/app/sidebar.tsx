@@ -45,8 +45,8 @@ export function SidebarNav({ items, root }: { items: Item[]; root: string }) {
                   active && "bg-white/[0.06] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05)]",
                 )}
               >
-                {active ? <span aria-hidden className="absolute inset-y-2 -left-3 hidden w-1 rounded-r-full bg-primary md:block" /> : null}
-                <Icon className={cn("size-4 transition-colors", active ? "text-primary" : "text-muted-foreground/80 group-hover:text-foreground")} aria-hidden />
+                {active ? <span aria-hidden className="absolute inset-y-2 -left-3 hidden w-0.5 rounded-r-full bg-brand md:block" /> : null}
+                <Icon className={cn("size-4 transition-colors", active ? "text-foreground" : "text-muted-foreground/80 group-hover:text-foreground")} aria-hidden />
                 {item.label}
               </Link>
             );

@@ -6,7 +6,7 @@ export function BrandMark({ className = "size-8 text-sm" }: { className?: string
   return (
     <span
       aria-hidden
-      className={`grid place-items-center rounded-[0.6rem] bg-gradient-to-br from-amber-300 via-primary to-orange-600 font-bold text-primary-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.35),0_4px_14px_-4px_oklch(0.7_0.17_55/0.6)] ${className}`}
+      className={`grid place-items-center rounded-[0.6rem] bg-foreground font-bold text-background shadow-[inset_0_-1px_0_0_oklch(0_0_0/0.15)] ${className}`}
     >
       B
     </span>
@@ -84,8 +84,8 @@ export function PageHeader({
 export function ComingSoon({ phase, what }: { phase: number; what: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-dashed border-input bg-card/40 px-6 py-14 text-center">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-primary/10 blur-3xl" />
-      <span className="relative inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-white/[0.04] blur-3xl" />
+      <span className="relative inline-flex items-center rounded-full border border-border bg-white/[0.04] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
         Phase {phase}
       </span>
       <p className="relative mt-3 text-base font-semibold tracking-tight">Arrives in Phase {phase}</p>
