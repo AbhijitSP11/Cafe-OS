@@ -42,9 +42,9 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
     <>
       <PageHeader title={customer.name ?? customer.phone} description={customer.phone} actions={<Button asChild variant="outline" size="sm"><Link href="/app/customers"><ArrowLeft /> All customers</Link></Button>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Orders" icon={Receipt} value={String(s.count)} />
-        <StatCard label="Confirmed spend" icon={IndianRupee} value={formatPaise(s.valuePaise)} />
-        <StatCard label="Last order" icon={CalendarClock} value={s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"} />
+        <StatCard label="Orders" icon={Receipt} tone="indigo" value={String(s.count)} />
+        <StatCard label="Confirmed spend" icon={IndianRupee} tone="emerald" value={formatPaise(s.valuePaise)} />
+        <StatCard label="Last order" icon={CalendarClock} tone="violet" value={s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Card>

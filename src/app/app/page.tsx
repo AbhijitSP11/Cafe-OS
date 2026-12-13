@@ -93,7 +93,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Remaining batch capacity"
-          icon={Boxes}
+          icon={Boxes} tone="amber"
          
           value={cap.total ? String(remaining) : "No batches"}
           unit={cap.total ? `/ ${cap.total}` : undefined}
@@ -101,10 +101,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
           hint={cap.total ? `${cap.reserved} reserved · ${cap.committed} confirmed` : "No production batches for today"}
           href={canSeeInventory ? "/app/inventory" : undefined}
         />
-        <StatCard label="Active products" icon={Utensils} value={String(activeProducts ?? 0)} hint="Available for customers to order" href={ctx.permissions.has("menu.manage") ? "/app/menu" : undefined} />
+        <StatCard label="Active products" icon={Utensils} tone="violet" value={String(activeProducts ?? 0)} hint="Available for customers to order" href={ctx.permissions.has("menu.manage") ? "/app/menu" : undefined} />
         <StatCard
           label="Today's orders"
-          icon={Receipt}
+          icon={Receipt} tone="indigo"
          
           value={canSeeOrders ? String(orders.length) : "—"}
           hint={ctx.permissions.has("reports.view") ? `${formatPaise(confirmedSales)} confirmed sales` : undefined}
@@ -112,7 +112,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         />
         <StatCard
           label="Awaiting payment"
-          icon={Clock3}
+          icon={Clock3} tone="sky"
          
           value={canSeeOrders ? String(awaitingPayment) : "—"}
           hint="Not counted as sales until you verify payment"

@@ -7,11 +7,18 @@ import {
   MessageSquare, Plug, Receipt, Settings, Store, Users, Utensils, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TONE_TEXT, type Tone } from "@/lib/tones";
 
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard, receipt: Receipt, utensils: Utensils, boxes: Boxes,
   "chef-hat": ChefHat, users: Users, "indian-rupee": IndianRupee, "chart-column": ChartColumn,
   settings: Settings, store: Store, "credit-card": CreditCard, activity: Activity, plug: Plug, "message-square": MessageSquare,
+};
+
+const ICON_TONE: Record<string, Tone> = {
+  "layout-dashboard": "indigo", receipt: "sky", "chef-hat": "amber", "indian-rupee": "emerald",
+  utensils: "rose", boxes: "violet", users: "teal", "chart-column": "indigo", settings: "slate",
+  "message-square": "emerald", store: "teal", "credit-card": "violet", activity: "rose", plug: "amber",
 };
 
 type Item = { href: string; label: string; icon: string; group?: string };
@@ -41,12 +48,12 @@ export function SidebarNav({ items, root }: { items: Item[]; root: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-tint/[0.04] hover:text-foreground",
+                  "group relative flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-tint/[0.04] hover:text-foreground",
                   active && "bg-tint/[0.06] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05)]",
                 )}
               >
-                {active ? <span aria-hidden className="absolute inset-y-2 -left-3 hidden w-0.5 rounded-r-full bg-brand md:block" /> : null}
-                <Icon className={cn("size-4 transition-colors", active ? "text-foreground" : "text-muted-foreground/80 group-hover:text-foreground")} aria-hidden />
+                <span aria-hidden className={cn("absolute inset-y-2 -left-3 hidden w-0.5 origin-center rounded-r-full bg-brand transition-[transform,opacity] duration-300 ease-out md:block", active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0")} />
+                <Icon className={cn("size-4 transition-[opacity,transform] duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100", TONE_TEXT[ICON_TONE[item.icon] ?? "slate"], active ? "opacity-100" : "opacity-75 group-hover:opacity-100")} aria-hidden />
                 {item.label}
               </Link>
             );
