@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InitialsAvatar } from "@/components/app/avatar";
+import { SegmentedNav } from "@/components/app/segmented-nav";
 import { OrderStatusBadge } from "@/components/app/order-status-badge";
 import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
@@ -12,7 +13,6 @@ import { getTenantTimezone } from "@/lib/tenant-settings";
 import { formatDateTime, formatTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
 import { OPEN_STATUSES, ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Orders" };
 
@@ -63,18 +63,11 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
     <>
       <PageHeader title="Orders" description={`${count ?? 0} ${filter === "all" ? "total" : FILTERS.find((f) => f.key === filter)?.label.toLowerCase() ?? ORDER_STATUS_LABEL[filter as keyof typeof ORDER_STATUS_LABEL]?.toLowerCase() ?? ""}`} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-tint/[0.025] p-1" aria-label="Filter orders">
-          {FILTERS.map((f) => (
-            <Link
-              key={f.key}
-              href={`/app/orders?status=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              aria-current={filter === f.key ? "page" : undefined}
-              className={cn("rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground", filter === f.key && "bg-accent text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.06),0_1px_2px_0_oklch(0_0_0/0.4)]")}
-            >
-              {f.label}
-            </Link>
-          ))}
-        </nav>
+        <SegmentedNav
+          label="Filter orders"
+          active={filter}
+          items={FILTERS.map((f) => ({ key: f.key, label: f.label, href: `/app/orders?status=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}` }))}
+        />
         <form className="flex gap-2">
           <input type="hidden" name="status" value={filter} />
           <label htmlFor="q" className="sr-only">Search orders</label>
