@@ -1,4 +1,4 @@
-# BatchFlow architecture notes (Phase 1)
+# BatchFlow architecture notes
 
 ## Tenancy
 
@@ -49,8 +49,37 @@ Confirming an expired hold re-takes capacity only if it is still available; othe
 
 `background_jobs` is a persistent queue: `enqueue_job` (deduped by `dedupe_key`), `claim_jobs` (`FOR UPDATE SKIP LOCKED`, reclaims stale locks), `complete_job`, `fail_job` (exponential backoff, dead after `max_attempts`). Reserving schedules one `reservation.expire` job per hold; `expire_due_reservations()` is a sweeper for lost jobs. The worker process that drains the queue lands in Phase 2 (Supabase Cron or a small Node worker).
 
-## Known limitations (Phase 1)
+## Orders (Phase 2)
+
+**Checkout** is one SQL function, `place_order(tenant, idempotency_key, customer, items, method, slot, address, notes, source)`, called with the service role after the server has resolved the tenant. In one transaction it:
+
+1. returns the existing order if the idempotency key was already used (advisory lock serialises duplicates);
+2. checks the business is active and the method is enabled;
+3. reserves one unit of slot capacity (conditional UPDATE, same model as batches);
+4. resolves each product to its batch for the slot's date and snapshots name, price and prep notes;
+5. reserves batch stock through `reserve_inventory` (all-or-nothing);
+6. upserts the customer (one per phone per tenant) and writes the order, items and two events (`reserved`, `payment_pending`).
+
+Any failure rolls back everything, so a customer never holds a slot without stock or vice versa.
+
+**Statuses** follow BRD §7.1. `order_transitions` lists every legal move; `transition_order` rejects anything else, is idempotent for a repeat of the current status, and applies stock side effects in the same transaction:
+
+| Into | Stock effect |
+|---|---|
+| cancelled | release held stock + slot, or return committed stock + slot if already confirmed |
+| expired | only once `expires_at` has passed; expires stock + slot holds |
+| confirmed | commit stock + slot; an expired hold is revalidated and fails with `capacity_unavailable` rather than confirming silently |
+
+`payment_status` is a separate column. Dashboard permissions per target status live in `src/lib/orders.ts` (`TRANSITION_PERMISSION`): owners cancel, kitchen staff move confirmed orders through preparing → ready → completed/dispatched. Payment approval (`payment_review → confirmed`) arrives with Phase 3.
+
+**Expiry**: `reserve_inventory` schedules a `reservation.expire` job at the hold's expiry. The worker calls `expire_hold`, which expires stock and slot holds and moves the order to `expired` if it is still awaiting payment. `expire_due_holds()` sweeps anything a lost job missed.
+
+**Customers**: personal data is visible to owners only (`customers.view`). Kitchen staff see the name and phone snapshotted on the order, which they need for handoff.
+
+## Known limitations
 
 - Logo is a URL field; Supabase Storage uploads (with tenant-scoped policies) come with payment evidence in Phase 3.
 - Auth-gated routes set `export const instant = false` and block on the server; streaming them behind Suspense is a later optimisation.
 - A signed-in non-admin who opens `/admin` is redirected client-side after the static `<title>` streams; no data is rendered.
+- Product variants and add-ons aren't modelled yet; each variant is its own product for now.
+- The WhatsApp journey is exercised through the dev simulator until the Meta integration (Phase 4).

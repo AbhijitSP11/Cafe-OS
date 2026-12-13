@@ -15,6 +15,9 @@ export const TENANT_NAV: NavItem[] = [
   { href: "/app/settings", label: "Settings", icon: "settings", permission: "settings.manage" },
 ];
 
+/** Shown only when the dev simulator is enabled. */
+export const SIMULATOR_NAV: NavItem = { href: "/app/simulator", label: "Order simulator", icon: "message-square", permission: "orders.manage" };
+
 export const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: "layout-dashboard" },
   { href: "/admin/businesses", label: "Businesses", icon: "store" },

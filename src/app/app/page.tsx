@@ -5,7 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
-import { todayInTimezone } from "@/lib/dates";
+import { addDays, todayInTimezone, zonedToUtc } from "@/lib/dates";
+import { formatPaise } from "@/lib/money";
+import { VALUE_STATUSES } from "@/lib/customers";
 
 export const metadata = { title: "Overview" };
 
@@ -27,8 +29,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
     .eq("tenant_id", ctx.tenant.tenantId)
     .single();
 
-  const today = todayInTimezone(settings?.timezone ?? "Asia/Kolkata");
-  const [{ data: batches }, { count: activeProducts }] = await Promise.all([
+  const tz = settings?.timezone ?? "Asia/Kolkata";
+  const today = todayInTimezone(tz);
+  const dayStart = zonedToUtc(today, "00:00", tz).toISOString();
+  const dayEnd = zonedToUtc(addDays(today, 1), "00:00", tz).toISOString();
+  const canSeeOrders = ctx.permissions.has("orders.view");
+  const [{ data: batches }, { count: activeProducts }, { data: todaysOrders }] = await Promise.all([
     supabase
       .from("inventory_batches")
       .select("total_capacity, reserved_qty, committed_qty, status")
@@ -39,7 +45,13 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
       .select("id", { count: "exact", head: true })
       .eq("tenant_id", ctx.tenant.tenantId)
       .eq("status", "active"),
+    canSeeOrders
+      ? supabase.from("orders").select("status, total_paise").eq("tenant_id", ctx.tenant.tenantId).gte("created_at", dayStart).lt("created_at", dayEnd)
+      : Promise.resolve({ data: [] as { status: string; total_paise: number }[] }),
   ]);
+  const orders = todaysOrders ?? [];
+  const confirmedSales = orders.filter((o) => VALUE_STATUSES.includes(o.status)).reduce((sum, o) => sum + o.total_paise, 0);
+  const awaitingPayment = orders.filter((o) => o.status === "payment_pending" || o.status === "payment_review").length;
 
   const cap = (batches ?? []).reduce(
     (acc, b) => ({
@@ -79,8 +91,18 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
           href={canSeeInventory ? "/app/inventory" : undefined}
         />
         <Metric label="Active products" value={String(activeProducts ?? 0)} href={ctx.permissions.has("menu.manage") ? "/app/menu" : undefined} />
-        <Metric label="Today's orders" value="—" hint="Orders module arrives in Phase 2" />
-        <Metric label="Pending payments" value="—" hint="Payment review arrives in Phase 3" />
+        <Metric
+          label="Today's orders"
+          value={canSeeOrders ? String(orders.length) : "—"}
+          hint={ctx.permissions.has("reports.view") ? `${formatPaise(confirmedSales)} confirmed sales` : undefined}
+          href={canSeeOrders ? "/app/orders?status=all" : undefined}
+        />
+        <Metric
+          label="Awaiting payment"
+          value={canSeeOrders ? String(awaitingPayment) : "—"}
+          hint="Not counted as sales until you verify payment"
+          href={canSeeOrders ? "/app/orders?status=payment_pending" : undefined}
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">

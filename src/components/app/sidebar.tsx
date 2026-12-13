@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, Boxes, ChartColumn, ChefHat, CreditCard, IndianRupee, LayoutDashboard,
-  Plug, Receipt, Settings, Store, Users, Utensils, type LucideIcon,
+  MessageSquare, Plug, Receipt, Settings, Store, Users, Utensils, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard, receipt: Receipt, utensils: Utensils, boxes: Boxes,
   "chef-hat": ChefHat, users: Users, "indian-rupee": IndianRupee, "chart-column": ChartColumn,
-  settings: Settings, store: Store, "credit-card": CreditCard, activity: Activity, plug: Plug,
+  settings: Settings, store: Store, "credit-card": CreditCard, activity: Activity, plug: Plug, "message-square": MessageSquare,
 };
 
 export function SidebarNav({ items, root }: { items: { href: string; label: string; icon: string }[]; root: string }) {
