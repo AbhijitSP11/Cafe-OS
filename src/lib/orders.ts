@@ -55,7 +55,8 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 /**
  * Which permission a dashboard user needs to move an order INTO a status.
  * Statuses missing here can't be set from the dashboard (system/customer only).
- * Payment approval (payment_review → confirmed) arrives with Phase 3.
+ * Payment approval (payment_review → confirmed / payment_rejected) goes
+ * through verify_payment / reject_payment on the Payments screen instead.
  */
 export const TRANSITION_PERMISSION: Partial<Record<OrderStatus, Permission>> = {
   cancelled: "orders.manage",
@@ -81,7 +82,7 @@ export function friendlyOrderError(message: string): string {
   const code = message.split(":")[0];
   const map: Record<string, string> = {
     invalid_transition: "That status change isn't allowed from the order's current state.",
-    capacity_unavailable: "The reserved stock or slot has been taken since this order expired, so it can't be confirmed.",
+    capacity_unavailable: "The held stock or slot lapsed and has since been sold, so this order can't be confirmed. Reject the payment or cancel and refund.",
     slot_unavailable: "That slot is full or closed. Pick another slot.",
     insufficient_capacity: "Not enough left in today's batch for that quantity.",
     batch_unavailable: "That product isn't open for ordering right now (past cut-off or paused).",
@@ -91,6 +92,31 @@ export function friendlyOrderError(message: string): string {
     invalid_order: message.slice(message.indexOf(":") + 1).trim(),
     order_not_found: "Order not found.",
     capacity_below_held: "Capacity can't be lower than what's already booked.",
+    invalid_utr: "A UPI reference (UTR) is 12 digits.",
+    order_expired: "This order expired before payment was submitted. Please place it again.",
+    already_submitted: "A payment for this order is already being checked.",
+    payment_not_expected: "This order isn't waiting for a payment.",
+    submission_not_found: "Payment not found.",
+    submission_closed: "This payment has already been reviewed.",
+    utr_already_verified: "This UTR has already been approved for another order. Reject this payment.",
+    reason_required: "Give a reason for rejecting the payment.",
   };
   return map[code] ?? "Something went wrong. Please try again.";
+}
+
+export const REJECT_REASONS = [
+  { value: "utr_not_found", label: "UTR not found in my bank app" },
+  { value: "amount_mismatch", label: "Amount doesn't match" },
+  { value: "screenshot_unclear", label: "Screenshot unclear or doesn't match" },
+  { value: "duplicate_utr", label: "UTR already used" },
+  { value: "other", label: "Other" },
+] as const;
+
+export function reasonLabel(note: string | null | undefined): string | null {
+  if (!note) return null;
+  return (
+    CANCEL_REASONS.find((r) => r.value === note)?.label ??
+    REJECT_REASONS.find((r) => r.value === note)?.label ??
+    note
+  );
 }

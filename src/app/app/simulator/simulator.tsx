@@ -9,7 +9,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { placeSimulatedOrder, type SimulatorResult } from "./actions";
+import { placeSimulatedOrder, submitSimulatedPayment, type PaymentSubmitResult, type SimulatorResult } from "./actions";
 
 export type SimDay = {
   date: string;
@@ -42,6 +42,10 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
   const [result, setResult] = React.useState<SimulatorResult | null>(null);
   const [submits, setSubmits] = React.useState(0);
   const [pending, startTransition] = React.useTransition();
+  const [utr, setUtr] = React.useState("");
+  const [payResult, setPayResult] = React.useState<PaymentSubmitResult | null>(null);
+  const [paying, startPaying] = React.useTransition();
+  const fileRef = React.useRef<HTMLInputElement>(null);
 
   const day = days.find((d) => d.date === date);
   const lines = (day?.products ?? []).filter((p) => cart[p.productId]);
@@ -68,6 +72,20 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
 
   function reset() {
     setStep("welcome"); setCart({}); setSlotId(""); setResult(null); setSubmits(0); setKey(newKey());
+    setUtr(""); setPayResult(null);
+  }
+
+  function submitPayment(orderId: string) {
+    const fd = new FormData();
+    fd.set("order_id", orderId);
+    fd.set("utr", utr);
+    const file = fileRef.current?.files?.[0];
+    if (file) fd.set("screenshot", file);
+    startPaying(async () => {
+      const r = await submitSimulatedPayment(fd);
+      setPayResult(r);
+      if (r.ok) router.refresh();
+    });
   }
 
   const fieldError = (f: string) => (result && !result.ok ? result.fieldErrors?.[f]?.[0] : undefined);
@@ -186,11 +204,37 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                     <img src={result.payment.qrDataUrl} alt={`UPI QR code to pay ${formatPaise(result.order.totalPaise)} to ${result.payment.upiId}`} width={180} height={180} className="rounded bg-white p-1" />
                     <p>Pay <strong>{result.payment.upiId}</strong> ({result.payment.payeeName})</p>
                     <a href={result.payment.link} className="text-xs underline">Open in UPI app</a>
-                    <p className="text-xs text-muted-foreground">Then reply with your UTR / reference number. (Payment submission arrives in Phase 3.)</p>
                   </div>
                 ) : (
                   <p className="text-destructive">This business hasn&apos;t set a UPI ID yet.</p>
                 )}
+                {result.payment && !payResult?.ok ? (
+                  <>
+                    <Bubble>After paying, send us the 12-digit UPI reference (UTR) from your payment app. A screenshot helps but is optional.</Bubble>
+                    <form className="flex flex-col gap-3 rounded-md border border-border p-3" onSubmit={(e) => { e.preventDefault(); submitPayment(result.order.id); }}>
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="sim-utr">UTR / UPI reference</Label>
+                        <Input id="sim-utr" inputMode="numeric" autoComplete="off" placeholder="12 digits" value={utr} onChange={(e) => setUtr(e.target.value)}
+                          aria-invalid={payResult && !payResult.ok && payResult.fieldErrors?.utr ? true : undefined} />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="sim-shot">Payment screenshot (optional)</Label>
+                        <input id="sim-shot" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp"
+                          className="text-xs file:mr-3 file:rounded-md file:border file:border-border file:bg-transparent file:px-3 file:py-1.5 file:text-xs file:text-foreground" />
+                      </div>
+                      {payResult && !payResult.ok ? <p role="alert" className="text-destructive">{payResult.message}</p> : null}
+                      <Button type="submit" disabled={paying || !utr.trim()}>{paying ? "Sending…" : "I've paid"}</Button>
+                    </form>
+                  </>
+                ) : null}
+                {payResult?.ok ? (
+                  <Bubble>
+                    Thanks! We&apos;ve received your payment reference for order <strong>#{result.order.orderNumber}</strong>. Your items are held while the business checks it, and we&apos;ll message you once it&apos;s confirmed.
+                  </Bubble>
+                ) : null}
+                {payResult?.ok && payResult.duplicate ? (
+                  <p className="text-xs text-warning" role="status">This UTR was already used on another order, so it will be flagged for the business.</p>
+                ) : null}
                 <div className="flex flex-wrap justify-between gap-2">
                   <Button variant="outline" onClick={submit} disabled={pending} title="Re-sends the same request, like a double tap on WhatsApp">
                     {pending ? "Sending…" : "Simulate duplicate tap"}
@@ -211,6 +255,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
           <p>“Confirm and reserve” calls <code className="text-foreground">place_order</code>: stock and the slot are reserved atomically, prices are snapshotted, and the order waits for payment with an expiry.</p>
           <p>The worker (<code className="text-foreground">pnpm worker</code>) expires unpaid orders and releases their stock, even if the customer just leaves.</p>
           <p>“Simulate duplicate tap” re-sends the same request key: you still get one order.</p>
+          <p>“I&apos;ve paid” sends the UTR and optional screenshot. The order moves to <em>Payment review</em> and its stock stays held. Only an owner approving it on the Payments screen confirms the order.</p>
         </CardContent>
       </Card>
     </div>

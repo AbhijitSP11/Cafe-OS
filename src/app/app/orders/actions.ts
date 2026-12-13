@@ -44,6 +44,7 @@ export async function changeOrderStatus(_: ActionState, formData: FormData): Pro
     await audit({ tenantId: ctx.tenant.tenantId, actorUserId: ctx.user.id, action: `order.${to}`, entityType: "orders", entityId: order_id, metadata: reason ? { reason } : {} });
     revalidatePath("/app/orders");
     revalidatePath(`/app/orders/${order_id}`);
+    revalidatePath("/app/kitchen");
     return { ok: true, message: "Order updated." };
   } catch (e) {
     return fromError(e);

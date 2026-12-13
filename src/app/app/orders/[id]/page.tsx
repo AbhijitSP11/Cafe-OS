@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getTenantTimezone } from "@/lib/tenant-settings";
 import { formatDateTime, formatTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
-import { CANCEL_REASONS, ORDER_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_PERMISSION, type OrderStatus } from "@/lib/orders";
+import { CANCEL_REASONS, ORDER_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_PERMISSION, reasonLabel, type OrderStatus } from "@/lib/orders";
 import { changeOrderStatus } from "../actions";
 
 export const metadata = { title: "Order" };
@@ -39,6 +39,15 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
     supabase.from("order_events").select("id, from_status, to_status, actor_type, note, created_at").eq("order_id", id).eq("tenant_id", ctx.tenant.tenantId).order("id"),
   ]);
   if (!order) notFound();
+  const canVerify = ctx.permissions.has("payments.verify");
+  const { data: payments } = canVerify
+    ? await supabase
+        .from("payment_submissions")
+        .select("id, utr, status, submitted_at, review_note, duplicate_of_order_id")
+        .eq("tenant_id", ctx.tenant.tenantId)
+        .eq("order_id", id)
+        .order("submitted_at", { ascending: false })
+    : { data: [] };
 
   const status = order.status as OrderStatus;
   const next = ORDER_TRANSITIONS[status].filter((to) => {
@@ -97,7 +106,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
                     <p className="font-medium">{ORDER_STATUS_LABEL[e.to_status as OrderStatus]}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(e.created_at, tz)} · {e.actor_type}
-                      {e.note ? ` · ${CANCEL_REASONS.find((r) => r.value === e.note)?.label ?? e.note}` : ""}
+                      {e.note ? ` · ${reasonLabel(e.note)}` : ""}
                     </p>
                   </li>
                 ))}
@@ -133,11 +142,23 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
           <Card>
             <CardHeader>
               <CardTitle>Payment</CardTitle>
-              <CardDescription>UPI verification arrives in Phase 3. Orders are confirmed only after you approve payment.</CardDescription>
+              <CardDescription>The order is confirmed only after a UPI reference is checked and approved.</CardDescription>
             </CardHeader>
-            <CardContent className="text-sm">
+            <CardContent className="flex flex-col gap-3 text-sm">
               <p className="capitalize">{order.payment_status.replace(/_/g, " ")}</p>
               {order.expires_at ? <p className="text-muted-foreground">Hold expires {formatTime(order.expires_at, tz)}</p> : null}
+              {(payments ?? []).map((p) => (
+                <div key={p.id} className="rounded-md border border-border p-3">
+                  <p className="font-mono tabular-nums tracking-wider">{p.utr}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDateTime(p.submitted_at, tz)} · {p.status === "submitted" ? "awaiting check" : p.status === "verified" ? "approved" : `rejected${p.review_note ? ` (${reasonLabel(p.review_note)})` : ""}`}
+                  </p>
+                  {p.duplicate_of_order_id ? <p className="mt-1 text-xs text-destructive">UTR already used on another order</p> : null}
+                </div>
+              ))}
+              {canVerify && order.status === "payment_review" ? (
+                <Button asChild size="sm"><Link href="/app/payments">Review payment</Link></Button>
+              ) : null}
             </CardContent>
           </Card>
 

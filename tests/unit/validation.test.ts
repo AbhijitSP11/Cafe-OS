@@ -138,3 +138,20 @@ describe("phase 2 helpers", () => {
     expect(s).toEqual({ count: 3, valuePaise: 1000, lastOrderAt: "2026-12-05T00:00:00Z" });
   });
 });
+
+describe("payment validation", () => {
+  it("accepts 12-digit UTRs with spaces and rejects anything else", async () => {
+    const { utrSchema } = await import("@/lib/validation/payments");
+    expect(utrSchema.parse("4123 4567 8901")).toBe("412345678901");
+    expect(utrSchema.safeParse("41234567890").success).toBe(false);
+    expect(utrSchema.safeParse("41234567890a").success).toBe(false);
+  });
+
+  it("requires a known reason to reject", async () => {
+    const { rejectPaymentSchema } = await import("@/lib/validation/payments");
+    const id = "6f1c1b7e-2f4a-4b8e-9a51-0d7f3c2e1a90";
+    expect(rejectPaymentSchema.safeParse({ submission_id: id, reason: "utr_not_found" }).success).toBe(true);
+    expect(rejectPaymentSchema.safeParse({ submission_id: id }).success).toBe(false);
+    expect(rejectPaymentSchema.safeParse({ submission_id: id, reason: "because" }).success).toBe(false);
+  });
+});
