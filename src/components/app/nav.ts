@@ -12,6 +12,7 @@ export const TENANT_NAV: NavItem[] = [
   { href: "/app/inventory", group: "Catalog", label: "Inventory", icon: "boxes", permission: "inventory.manage" },
   { href: "/app/customers", group: "Insights", label: "Customers", icon: "users", permission: "customers.view" },
   { href: "/app/reports", group: "Insights", label: "Reports", icon: "chart-column", permission: "reports.view" },
+  { href: "/app/whatsapp", group: "Workspace", label: "WhatsApp", icon: "message-circle", permission: "orders.manage" },
   { href: "/app/settings", group: "Workspace", label: "Settings", icon: "settings", permission: "settings.manage" },
 ];
 
