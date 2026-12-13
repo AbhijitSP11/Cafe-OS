@@ -22,9 +22,9 @@ export function StatCard({
   progress?: { committed: number; reserved: number };
 }) {
   const body = (
-    <Card className={cn("group relative h-full p-5", href && "transition-colors hover:border-white/15")}>
+    <Card className={cn("group relative h-full p-5", href && "transition-colors hover:border-tint/15")}>
       <div className="flex items-start justify-between gap-3">
-        <span className="grid size-9 place-items-center rounded-lg bg-white/[0.04] text-muted-foreground ring-1 ring-inset ring-white/[0.08]">
+        <span className="grid size-9 place-items-center rounded-lg bg-tint/[0.04] text-muted-foreground ring-1 ring-inset ring-tint/[0.08]">
           <Icon className="size-[1.125rem]" aria-hidden />
         </span>
         {href ? <ArrowUpRight className="size-4 text-muted-foreground/50 transition-colors group-hover:text-foreground" aria-hidden /> : null}

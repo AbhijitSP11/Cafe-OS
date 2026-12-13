@@ -85,7 +85,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         description="Here is how today is shaping up across orders, payments and production."
       />
       {denied ? (
-        <p role="alert" className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+        <p role="alert" className="mb-4 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive">
           Your role doesn&apos;t have access to that page.
         </p>
       ) : null}
@@ -127,7 +127,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
               <CardTitle>Setup checklist</CardTitle>
               <CardDescription>What&apos;s left before customers can order.</CardDescription>
             </div>
-            <span className="shrink-0 rounded-full border border-border bg-white/[0.04] px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
+            <span className="shrink-0 rounded-full border border-border bg-tint/[0.04] px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
               {doneCount} of {checklist.length} done
             </span>
           </CardHeader>
@@ -151,12 +151,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
                 );
                 const cls = cn(
                   "flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm",
-                  item.done ? "border-transparent bg-white/[0.02]" : "border-border bg-white/[0.035]",
+                  item.done ? "border-transparent bg-tint/[0.02]" : "border-border bg-tint/[0.035]",
                 );
                 return (
                   <li key={item.label}>
                     {linked ? (
-                      <Link href={item.href!} className={cn(cls, "transition-colors hover:border-white/15 hover:bg-white/[0.05]")}>{body}</Link>
+                      <Link href={item.href!} className={cn(cls, "transition-colors hover:border-tint/15 hover:bg-tint/[0.05]")}>{body}</Link>
                     ) : (
                       <div className={cls}>{body}</div>
                     )}

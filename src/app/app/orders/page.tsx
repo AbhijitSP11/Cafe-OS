@@ -63,7 +63,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
     <>
       <PageHeader title="Orders" description={`${count ?? 0} ${filter === "all" ? "total" : FILTERS.find((f) => f.key === filter)?.label.toLowerCase() ?? ORDER_STATUS_LABEL[filter as keyof typeof ORDER_STATUS_LABEL]?.toLowerCase() ?? ""}`} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-white/[0.025] p-1" aria-label="Filter orders">
+        <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-tint/[0.025] p-1" aria-label="Filter orders">
           {FILTERS.map((f) => (
             <Link
               key={f.key}
@@ -121,7 +121,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
               {!orders?.length ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-16 text-center">
-                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-white/[0.04] text-muted-foreground"><Inbox className="size-5" aria-hidden /></span>
+                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-tint/[0.04] text-muted-foreground"><Inbox className="size-5" aria-hidden /></span>
                     <p className="mt-3 font-medium">No orders here yet</p>
                     <p className="mt-1 text-sm text-muted-foreground">New WhatsApp orders will show up in this list.</p>
                   </td>

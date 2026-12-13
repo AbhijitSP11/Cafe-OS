@@ -89,7 +89,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
               {!customers?.length ? (
                 <tr>
                   <td colSpan={4} className="px-5 py-16 text-center">
-                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-white/[0.04] text-muted-foreground"><Users className="size-5" aria-hidden /></span>
+                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-tint/[0.04] text-muted-foreground"><Users className="size-5" aria-hidden /></span>
                     <p className="mt-3 font-medium">No customers yet</p>
                     <p className="mt-1 text-sm text-muted-foreground">They appear here after their first order.</p>
                   </td>

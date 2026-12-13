@@ -75,14 +75,14 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
   return (
     <div className="grid gap-6 lg:grid-cols-[26rem_1fr]">
       <div className="flex flex-col gap-3">
-        <div role="note" className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div role="note" className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p><strong>Development only.</strong> This simulator stands in for WhatsApp until the Meta integration is connected. Orders it creates are real records for {business.name}.</p>
         </div>
-        {!business.live ? <p className="text-sm text-red-400">This business isn&apos;t active yet, so orders will be refused.</p> : null}
+        {!business.live ? <p className="text-sm text-destructive">This business isn&apos;t active yet, so orders will be refused.</p> : null}
 
         <Card className="overflow-hidden">
-          <CardHeader className="border-b border-border bg-emerald-950/40 py-3">
+          <CardHeader className="border-b border-border bg-success/10 py-3">
             <CardTitle className="text-sm">{business.name} · WhatsApp (simulated)</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 p-4 text-sm">
@@ -110,7 +110,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                     <li key={p.productId} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
                       <div>
                         <p className="font-medium">{p.name} · {formatPaise(p.pricePaise)}</p>
-                        <p className={cn("text-xs", p.left > 0 ? "text-muted-foreground" : "text-red-400")}>{p.left > 0 ? `${p.left} left` : "Sold out"}</p>
+                        <p className={cn("text-xs", p.left > 0 ? "text-muted-foreground" : "text-destructive")}>{p.left > 0 ? `${p.left} left` : "Sold out"}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <Button size="icon" variant="outline" aria-label={`Remove one ${p.name}`} onClick={() => setQty(p.productId, (cart[p.productId] ?? 0) - 1)} disabled={!cart[p.productId]}><Minus /></Button>
@@ -154,10 +154,10 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
 
             {step === "details" ? (
               <>
-                <div className="flex flex-col gap-1.5"><Label htmlFor="sim-name">Name</Label><Input id="sim-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={fieldError("name") ? true : undefined} />{fieldError("name") ? <p className="text-xs text-red-400">{fieldError("name")}</p> : null}</div>
-                <div className="flex flex-col gap-1.5"><Label htmlFor="sim-phone">WhatsApp number</Label><Input id="sim-phone" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={fieldError("phone") ? true : undefined} />{fieldError("phone") ? <p className="text-xs text-red-400">{fieldError("phone")}</p> : null}</div>
+                <div className="flex flex-col gap-1.5"><Label htmlFor="sim-name">Name</Label><Input id="sim-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={fieldError("name") ? true : undefined} />{fieldError("name") ? <p className="text-xs text-destructive">{fieldError("name")}</p> : null}</div>
+                <div className="flex flex-col gap-1.5"><Label htmlFor="sim-phone">WhatsApp number</Label><Input id="sim-phone" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={fieldError("phone") ? true : undefined} />{fieldError("phone") ? <p className="text-xs text-destructive">{fieldError("phone")}</p> : null}</div>
                 {method === "delivery" ? (
-                  <div className="flex flex-col gap-1.5"><Label htmlFor="sim-address">Delivery address</Label><Textarea id="sim-address" value={address} onChange={(e) => setAddress(e.target.value)} />{fieldError("address") ? <p className="text-xs text-red-400">{fieldError("address")}</p> : null}</div>
+                  <div className="flex flex-col gap-1.5"><Label htmlFor="sim-address">Delivery address</Label><Textarea id="sim-address" value={address} onChange={(e) => setAddress(e.target.value)} />{fieldError("address") ? <p className="text-xs text-destructive">{fieldError("address")}</p> : null}</div>
                 ) : null}
                 <div className="flex flex-col gap-1.5"><Label htmlFor="sim-notes">Special instructions (optional)</Label><Textarea id="sim-notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
                 <div className="rounded-md border border-border p-3">
@@ -165,7 +165,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                   {fee ? <p className="flex justify-between text-muted-foreground"><span>Delivery</span><span>{formatPaise(fee)}</span></p> : null}
                   <p className="mt-1 flex justify-between border-t border-border pt-1 font-semibold"><span>Total</span><span className="tabular-nums">{formatPaise(subtotal + fee)}</span></p>
                 </div>
-                {result && !result.ok ? <p role="alert" className="text-red-400">{result.message}</p> : null}
+                {result && !result.ok ? <p role="alert" className="text-destructive">{result.message}</p> : null}
                 <div className="flex justify-between gap-2">
                   <Button variant="ghost" onClick={() => setStep("fulfilment")}>Back</Button>
                   <Button onClick={submit} disabled={pending}>{pending ? "Reserving…" : "Confirm and reserve"}</Button>
@@ -189,7 +189,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                     <p className="text-xs text-muted-foreground">Then reply with your UTR / reference number. (Payment submission arrives in Phase 3.)</p>
                   </div>
                 ) : (
-                  <p className="text-red-400">This business hasn&apos;t set a UPI ID yet.</p>
+                  <p className="text-destructive">This business hasn&apos;t set a UPI ID yet.</p>
                 )}
                 <div className="flex flex-wrap justify-between gap-2">
                   <Button variant="outline" onClick={submit} disabled={pending} title="Re-sends the same request, like a double tap on WhatsApp">
@@ -197,7 +197,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
                   </Button>
                   <Button variant="ghost" onClick={reset}>Start a new order</Button>
                 </div>
-                {submits > 1 ? <p className="text-xs text-emerald-400" role="status">Sent {submits} times, still one order (#{result.order.orderNumber}).</p> : null}
+                {submits > 1 ? <p className="text-xs text-success" role="status">Sent {submits} times, still one order (#{result.order.orderNumber}).</p> : null}
               </>
             ) : null}
           </CardContent>

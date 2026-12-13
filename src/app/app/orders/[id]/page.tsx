@@ -78,7 +78,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
                   {order.delivery_fee_paise > 0 ? (
                     <tr className="border-t border-border"><td className="px-5 py-2 text-muted-foreground" colSpan={2}>Delivery fee</td><td className="py-2 pr-5 text-right tabular-nums">{formatPaise(order.delivery_fee_paise)}</td></tr>
                   ) : null}
-                  <tr className="border-t border-border bg-white/[0.02] font-semibold"><td className="px-5 py-3" colSpan={2}>Total</td><td className="py-3 pr-5 text-right tabular-nums">{formatPaise(order.total_paise)}</td></tr>
+                  <tr className="border-t border-border bg-tint/[0.02] font-semibold"><td className="px-5 py-3" colSpan={2}>Total</td><td className="py-3 pr-5 text-right tabular-nums">{formatPaise(order.total_paise)}</td></tr>
                 </tbody>
               </table>
               {order.customer_notes ? (
@@ -93,7 +93,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
               <ol className="relative flex flex-col gap-4 pl-6 text-sm before:absolute before:inset-y-1.5 before:left-[0.3125rem] before:w-px before:bg-border">
                 {(events ?? []).map((e) => (
                   <li key={e.id} className="relative">
-                    <span aria-hidden className="absolute -left-6 top-1 size-2.5 rounded-full border-2 border-card bg-muted-foreground ring-1 ring-white/15" />
+                    <span aria-hidden className="absolute -left-6 top-1 size-2.5 rounded-full border-2 border-card bg-muted-foreground ring-1 ring-tint/15" />
                     <p className="font-medium">{ORDER_STATUS_LABEL[e.to_status as OrderStatus]}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(e.created_at, tz)} · {e.actor_type}

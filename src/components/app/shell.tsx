@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { SidebarNav } from "./sidebar";
+import { ThemeToggle } from "./theme-toggle";
 
 export function BrandMark({ className = "size-8 text-sm" }: { className?: string }) {
   return (
@@ -39,10 +40,11 @@ export function AppShell({
         </div>
         <div className="flex gap-1 md:flex-col md:border-t md:border-border md:pt-3">
           {footer}
+          <ThemeToggle />
           <form action="/auth/signout" method="post">
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-tint/[0.04] hover:text-foreground"
             >
               <LogOut className="size-4" aria-hidden /> Sign out
             </button>
@@ -84,8 +86,8 @@ export function PageHeader({
 export function ComingSoon({ phase, what }: { phase: number; what: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-dashed border-input bg-card/40 px-6 py-14 text-center">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-white/[0.04] blur-3xl" />
-      <span className="relative inline-flex items-center rounded-full border border-border bg-white/[0.04] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-tint/[0.04] blur-3xl" />
+      <span className="relative inline-flex items-center rounded-full border border-border bg-tint/[0.04] px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
         Phase {phase}
       </span>
       <p className="relative mt-3 text-base font-semibold tracking-tight">Arrives in Phase {phase}</p>

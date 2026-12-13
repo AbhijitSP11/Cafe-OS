@@ -43,7 +43,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/app/menu">)
         description="Products customers can order. Set daily capacity for each one under Inventory."
         actions={<Button asChild><Link href="/app/menu/new"><Plus /> Add product</Link></Button>}
       />
-      {saved ? <p role="status" className="mb-4 text-sm text-emerald-400">Product saved.</p> : null}
+      {saved ? <p role="status" className="mb-4 text-sm text-success">Product saved.</p> : null}
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="flex flex-col gap-6">
           {groups.length === 0 ? (
@@ -53,7 +53,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/app/menu">)
             <Card key={g.id}>
               <CardHeader className="flex-row items-center justify-between pb-4">
                 <CardTitle>{g.name}</CardTitle>
-                <span className="rounded-full border border-border bg-white/[0.04] px-2 py-0.5 text-xs tabular-nums text-muted-foreground">{g.items.length} {g.items.length === 1 ? "item" : "items"}</span>
+                <span className="rounded-full border border-border bg-tint/[0.04] px-2 py-0.5 text-xs tabular-nums text-muted-foreground">{g.items.length} {g.items.length === 1 ? "item" : "items"}</span>
               </CardHeader>
               <CardContent className="overflow-x-auto p-0">
                 <table className="w-full text-sm">
@@ -89,7 +89,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/app/menu">)
           <CardContent className="flex flex-col gap-4">
             <ul className="flex flex-col gap-1 text-sm">
               {(categories ?? []).map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-2 rounded-lg py-0.5 pl-3 pr-0.5 hover:bg-white/[0.03]">
+                <li key={c.id} className="flex items-center justify-between gap-2 rounded-lg py-0.5 pl-3 pr-0.5 hover:bg-tint/[0.03]">
                   {c.name}
                   <form action={deleteCategory}>
                     <input type="hidden" name="id" value={c.id} />

@@ -2,30 +2,59 @@
 
 /* Dark-first theme (BRD §10). Light theme tokens can be added under .light. */
 :root {
-  /* "Graphite" dark theme: neutral greys, one muted indigo accent used sparingly. */
+  /* "Graphite" light theme (default): neutral greys, one muted indigo accent used sparingly. */
+  --background: oklch(0.968 0.002 286);
+  --foreground: oklch(0.21 0.006 286);
+  --panel: oklch(0.988 0.001 286);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --muted: oklch(0.945 0.003 286);
+  --muted-foreground: oklch(0.52 0.014 286);
+  --accent: oklch(0.94 0.003 286);
+  --accent-foreground: var(--foreground);
+  --secondary: oklch(0.945 0.003 286);
+  --secondary-foreground: var(--foreground);
+  /* Primary actions are near-black on light (near-white on dark); the brand accent marks focus and selection. */
+  --primary: oklch(0.21 0.006 286);
+  --primary-foreground: oklch(0.985 0 0);
+  --brand: oklch(0.52 0.17 272);
+  --destructive: oklch(0.56 0.2 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.54 0.12 158);
+  --warning: oklch(0.6 0.13 65);
+  --info: oklch(0.54 0.13 250);
+  --border: oklch(0 0 0 / 0.08);
+  --input: oklch(0 0 0 / 0.13);
+  --ring: oklch(0.52 0.17 272);
+  /* Overlays: dark ink on light surfaces, light ink on dark ones. */
+  --tint: oklch(0.2 0.01 286);
+  --input-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --card-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 1px 3px 0 oklch(0 0 0 / 0.03);
+  color-scheme: light;
+}
+
+.dark {
   --background: oklch(0.145 0.003 286);
   --foreground: oklch(0.965 0.002 286);
   --panel: oklch(0.168 0.003 286);
   --card: oklch(0.186 0.004 286);
-  --card-foreground: var(--foreground);
   --muted: oklch(0.245 0.005 286);
   --muted-foreground: oklch(0.665 0.01 286);
   --accent: oklch(0.245 0.005 286);
-  --accent-foreground: var(--foreground);
   --secondary: oklch(0.245 0.005 286);
-  --secondary-foreground: var(--foreground);
-  /* Primary actions are near-white on dark, the brand accent marks focus and selection. */
   --primary: oklch(0.955 0.002 286);
   --primary-foreground: oklch(0.18 0.004 286);
   --brand: oklch(0.68 0.12 272);
-  --destructive: oklch(0.62 0.17 25);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.64 0.18 25);
   --success: oklch(0.74 0.1 162);
   --warning: oklch(0.8 0.1 82);
   --info: oklch(0.73 0.09 250);
   --border: oklch(1 0 0 / 0.07);
   --input: oklch(1 0 0 / 0.1);
   --ring: oklch(0.68 0.12 272);
+  --tint: oklch(1 0 0);
+  --input-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.25);
+  --card-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.045), 0 1px 2px 0 oklch(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
@@ -42,6 +71,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-primary: var(--primary);
+  --color-tint: var(--tint);
   --color-brand: var(--brand);
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
@@ -65,7 +95,7 @@ body {
 /* Data tables: hand-written <table>s across the app share one look. */
 @layer base {
   thead {
-    background: oklch(1 0 0 / 0.025);
+    background: color-mix(in oklch, var(--tint) 2.5%, transparent);
   }
   thead th {
     font-size: 0.6875rem;
@@ -79,7 +109,7 @@ body {
     transition: background-color 120ms ease;
   }
   tbody tr:hover {
-    background: oklch(1 0 0 / 0.022);
+    background: color-mix(in oklch, var(--tint) 2.2%, transparent);
   }
   ::selection {
     background: color-mix(in oklch, var(--brand) 40%, transparent);
@@ -87,5 +117,7 @@ body {
 }
 
 @utility surface-highlight {
-  box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.045), 0 1px 2px 0 oklch(0 0 0 / 0.35);
+  box-shadow: var(--card-shadow);
 }
+
+@custom-variant dark (&:where(.dark, .dark *));

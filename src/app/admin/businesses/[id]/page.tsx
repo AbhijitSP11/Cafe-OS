@@ -35,7 +35,7 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
     <>
       <PageHeader title={tenant.name} description={`${tenant.slug} · tenant ${tenant.id}`} />
       {created ? (
-        <p role="status" className="mb-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">
+        <p role="status" className="mb-4 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success">
           Business created and owner invited.
         </p>
       ) : null}
@@ -52,11 +52,11 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
               {readiness.map((r) => (
                 <li key={r.key} className="flex items-center gap-2">
                   {r.done ? (
-                    <CheckCircle2 className="size-4 text-emerald-400" aria-label="Done" />
+                    <CheckCircle2 className="size-4 text-success" aria-label="Done" />
                   ) : r.blocking ? (
                     <Circle className="size-4 text-muted-foreground" aria-label="Required" />
                   ) : (
-                    <AlertTriangle className="size-4 text-amber-400" aria-label="Recommended" />
+                    <AlertTriangle className="size-4 text-warning" aria-label="Recommended" />
                   )}
                   {r.label}
                   {!r.blocking && !r.done ? <span className="text-xs text-muted-foreground">(not required to activate)</span> : null}
