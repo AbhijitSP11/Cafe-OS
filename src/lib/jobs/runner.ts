@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { processInbound } from "@/lib/whatsapp/inbound";
 import { sendNotification } from "@/lib/whatsapp/notify";
+import { runNightlySummary } from "@/lib/reports/nightly";
 
 /**
  * Persistent job runner (BRD §7.3). Claims due jobs from public.background_jobs
@@ -37,12 +38,23 @@ export const handlers: Record<string, Handler> = {
     if (!id) throw new Error("notification.send: payload needs notification_id");
     await sendNotification(db, id);
   },
+  // 9 PM summary (BRD Module M), scheduled per tenant by schedule_nightly_summaries.
+  "report.nightly": async (db, job) => {
+    const tenantId = String(job.payload.tenant_id ?? "");
+    const date = String(job.payload.date ?? "");
+    if (!tenantId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("report.nightly: payload needs tenant_id and date");
+    await runNightlySummary(db, tenantId, date);
+  },
 };
 
 export type RunResult = { claimed: number; succeeded: number; failed: number; swept: number };
 
 export async function runJobsOnce(db: SupabaseClient, worker: string, limit = 20): Promise<RunResult> {
   const result: RunResult = { claimed: 0, succeeded: 0, failed: 0, swept: 0 };
+
+  // Make sure today's nightly summary job exists for every active business.
+  const { error: scheduleError } = await db.rpc("schedule_nightly_summaries");
+  if (scheduleError) console.error("schedule_nightly_summaries failed", scheduleError.message);
 
   const { data: jobs, error } = await db.rpc("claim_jobs", { p_worker: worker, p_limit: limit });
   if (error) throw new Error(`claim_jobs failed: ${error.message}`);

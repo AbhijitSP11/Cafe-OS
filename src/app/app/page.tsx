@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Boxes, CheckCircle2, ChevronRight, Circle, Clock3, Receipt, Utensils } from "lucide-react";
+import { Boxes, ChefHat, CheckCircle2, ChevronRight, Circle, Clock3, IndianRupee, PackageCheck, Receipt, Utensils } from "lucide-react";
 import { StatCard } from "@/components/app/stat-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -53,7 +53,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
   ]);
   const orders = todaysOrders ?? [];
   const confirmedSales = orders.filter((o) => VALUE_STATUSES.includes(o.status)).reduce((sum, o) => sum + o.total_paise, 0);
-  const awaitingPayment = orders.filter((o) => o.status === "payment_pending" || o.status === "payment_review").length;
+  const awaitingPayment = orders.filter((o) => o.status === "payment_pending").length;
+  const toVerify = orders.filter((o) => o.status === "payment_review").length;
+  const inKitchen = orders.filter((o) => o.status === "confirmed" || o.status === "preparing").length;
+  const ready = orders.filter((o) => o.status === "ready").length;
 
   const cap = (batches ?? []).reduce(
     (acc, b) => ({
@@ -115,10 +118,19 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
           icon={Clock3} tone="sky"
          
           value={canSeeOrders ? String(awaitingPayment) : "—"}
-          hint="Not counted as sales until you verify payment"
+          hint="Reserved, payment not sent yet"
           href={canSeeOrders ? "/app/orders?status=payment_pending" : undefined}
         />
       </div>
+
+      {canSeeOrders ? (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Payments to verify" icon={IndianRupee} tone="emerald" value={String(toVerify)} hint="Customers sent a UPI reference" href={ctx.permissions.has("payments.verify") ? "/app/payments" : undefined} />
+          <StatCard label="In the kitchen" icon={ChefHat} tone="amber" value={String(inKitchen)} hint="Confirmed or being prepared" href={ctx.permissions.has("kitchen.operate") ? "/app/kitchen" : undefined} />
+          <StatCard label="Ready" icon={PackageCheck} tone="teal" value={String(ready)} hint="Waiting for pickup or dispatch" href={ctx.permissions.has("kitchen.operate") ? "/app/kitchen" : undefined} />
+          <StatCard label="Confirmed sales" icon={Receipt} tone="indigo" value={ctx.permissions.has("reports.view") ? formatPaise(confirmedSales) : "—"} hint="Today, payment approved" href={ctx.permissions.has("reports.view") ? "/app/reports?range=today" : undefined} />
+        </div>
+      ) : null}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>

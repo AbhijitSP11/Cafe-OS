@@ -155,3 +155,26 @@ describe("payment validation", () => {
     expect(rejectPaymentSchema.safeParse({ submission_id: id, reason: "because" }).success).toBe(false);
   });
 });
+
+describe("report ranges", () => {
+  it("resolves presets to local dates", async () => {
+    const { resolveRange } = await import("@/lib/reports/range");
+    expect(resolveRange("today", "2026-12-13")).toMatchObject({ from: "2026-12-13", to: "2026-12-13" });
+    expect(resolveRange(undefined, "2026-12-13")).toMatchObject({ key: "7d", from: "2026-12-07" });
+    expect(resolveRange("30d", "2026-03-01")).toMatchObject({ from: "2026-01-31" });
+    expect(resolveRange("month", "2026-12-13")).toMatchObject({ from: "2026-12-01" });
+    expect(resolveRange("bogus", "2026-12-13").key).toBe("7d");
+  });
+
+  it("writes a nightly summary from the numbers", async () => {
+    const { summaryText } = await import("@/lib/reports/nightly");
+    const text = summaryText("JKT", "2026-12-13", {
+      from: "2026-12-13", to: "2026-12-13", timezone: "Asia/Kolkata", orders_total: 4, orders_confirmed: 2, sales_paise: 74500, avg_order_paise: 37250,
+      pending_count: 1, pending_paise: 14900, completed: 0, cancelled: 1, expired: 0, fulfilment: { pickup: 2, delivery: 0 }, daily: [],
+      products: [{ product_id: "p", name: "Panwich", qty: 5, sales_paise: 74500 }], batches: [{ date: "2026-12-13", product: "Panwich", capacity: 20, reserved: 1, committed: 5, status: "open" }], upcoming_slots: [],
+    });
+    expect(text).toContain("Confirmed sales: ₹745");
+    expect(text).toContain("not counted as sales");
+    expect(text).toContain("Panwich: 14 of 20");
+  });
+});
