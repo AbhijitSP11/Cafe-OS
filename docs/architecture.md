@@ -76,6 +76,15 @@ Any failure rolls back everything, so a customer never holds a slot without stoc
 
 **Customers**: personal data is visible to owners only (`customers.view`). Kitchen staff see the name and phone snapshotted on the order, which they need for handoff.
 
+## Payments and kitchen (Phase 3)
+
+- **Submission** (`submit_payment`, service role only): the customer sends a 12-digit UTR and an optional screenshot. The order moves `payment_pending → payment_review` (or `payment_rejected → payment_review` on a retry), `payment_status` becomes `submitted`, and the stock and slot holds are extended to at least the slot end. Repeating the same UTR is idempotent; a different UTR while one is under review is refused.
+- **Duplicate UTRs**: a UTR already sent for another order in the same business is recorded in `duplicate_of_order_id` and shown in red. It is a flag, not a decision. A partial unique index makes it impossible for one UTR to be *verified* on two orders.
+- **Verification** (`verify_payment` / `reject_payment`, after the app checks `payments.verify`): approval goes through `transition_order(→ confirmed)`, which commits stock and revalidates lapsed holds (raising `capacity_unavailable` rather than overselling). Rejection needs a reason; holds are kept so the customer can resend. Nothing confirms an order automatically, and a screenshot is never treated as proof.
+- **Screenshots** live in the private `payment-proofs` bucket at `<tenant_id>/<order_id>/<uuid>.<ext>`. The type is sniffed from the file's bytes (JPG/PNG/WebP, max 5 MB). There is no `storage.objects` policy, so only the service role can read or write; the Payments page serves 5-minute signed URLs after checking `payments.verify` and that the path is the tenant's.
+- **RLS**: `payment_submissions` is readable only with `payments.verify` (owners). Staff never see payment evidence.
+- **Kitchen board** (`/app/kitchen`, `kitchen.operate`): confirmed orders for today or tomorrow by slot, in To prepare → Preparing → Ready → Out for delivery columns, with a per-slot "to make" summary. Moves use `transition_order`; the page refreshes every 15 seconds while visible.
+
 ## Known limitations
 
 - Logo is a URL field; Supabase Storage uploads (with tenant-scoped policies) come with payment evidence in Phase 3.
@@ -83,3 +92,5 @@ Any failure rolls back everything, so a customer never holds a slot without stoc
 - A signed-in non-admin who opens `/admin` is redirected client-side after the static `<title>` streams; no data is rendered.
 - Product variants and add-ons aren't modelled yet; each variant is its own product for now.
 - The WhatsApp journey is exercised through the dev simulator until the Meta integration (Phase 4).
+- A `payment_rejected` order never expires on its own; the owner cancels it if the customer doesn't resend.
+- Refunds for cancelled paid orders are tracked outside BatchFlow for now.
