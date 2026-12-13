@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { processInbound } from "@/lib/whatsapp/inbound";
 import { sendNotification } from "@/lib/whatsapp/notify";
 import { runNightlySummary } from "@/lib/reports/nightly";
+import { reportError } from "@/lib/monitoring";
 
 /**
  * Persistent job runner (BRD §7.3). Claims due jobs from public.background_jobs
@@ -13,7 +14,14 @@ import { runNightlySummary } from "@/lib/reports/nightly";
  * and in the standalone worker (scripts/worker.ts).
  */
 
-type Job = { id: number; job_type: string; tenant_id: string | null; payload: Record<string, unknown> };
+type Job = {
+  id: number;
+  job_type: string;
+  tenant_id: string | null;
+  payload: Record<string, unknown>;
+  attempts?: number;
+  max_attempts?: number;
+};
 type Handler = (db: SupabaseClient, job: Job) => Promise<void>;
 
 export const handlers: Record<string, Handler> = {
@@ -54,7 +62,7 @@ export async function runJobsOnce(db: SupabaseClient, worker: string, limit = 20
 
   // Make sure today's nightly summary job exists for every active business.
   const { error: scheduleError } = await db.rpc("schedule_nightly_summaries");
-  if (scheduleError) console.error("schedule_nightly_summaries failed", scheduleError.message);
+  if (scheduleError) await reportError(scheduleError.message, { where: "schedule_nightly_summaries" });
 
   const { data: jobs, error } = await db.rpc("claim_jobs", { p_worker: worker, p_limit: limit });
   if (error) throw new Error(`claim_jobs failed: ${error.message}`);
@@ -70,6 +78,10 @@ export async function runJobsOnce(db: SupabaseClient, worker: string, limit = 20
     } catch (e) {
       result.failed++;
       await db.rpc("fail_job", { p_job: job.id, p_worker: worker, p_error: e instanceof Error ? e.message : String(e) });
+      // Alert once the job has used its last attempt (it is now dead).
+      if (job.attempts !== undefined && job.max_attempts !== undefined && job.attempts >= job.max_attempts) {
+        await reportError(e, { where: "job", job: job.id, type: job.job_type, tenant: job.tenant_id });
+      }
     }
   }
 

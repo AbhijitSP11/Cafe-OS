@@ -9,6 +9,7 @@ import { requireTenant } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { BUSINESS_CATEGORIES, DAYS, DAY_LABEL, TIMEZONES, type OperatingHours } from "@/lib/validation/settings";
 import { updateFulfilment, updateHours, updatePayments, updateProfile } from "./actions";
+import { subscriptionStatusLabel as SUB_LABEL } from "@/lib/validation/platform";
 
 export const metadata = { title: "Settings" };
 
@@ -18,6 +19,13 @@ export default async function SettingsPage() {
   const { data: s } = await supabase.from("tenant_settings").select("*").eq("tenant_id", ctx.tenant.tenantId).single();
   if (!s) throw new Error("Tenant settings missing");
   const hours = (s.operating_hours ?? {}) as OperatingHours;
+  const { data: sub } = await supabase
+    .from("subscriptions")
+    .select("status, trial_ends_at, current_period_end, plans(name)")
+    .eq("tenant_id", ctx.tenant.tenantId)
+    .maybeSingle();
+  const planName = (sub?.plans as unknown as { name: string } | null)?.name;
+  const planEnds = sub?.status === "trialing" ? sub.trial_ends_at : sub?.current_period_end;
 
   return (
     <>
@@ -30,6 +38,14 @@ export default async function SettingsPage() {
           ) : null
         }
       />
+      {sub ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Plan: <span className="font-medium text-foreground">{planName ?? "—"}</span>
+          {" · "}{SUB_LABEL[sub.status as keyof typeof SUB_LABEL] ?? sub.status}
+          {planEnds ? ` until ${new Date(`${planEnds}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}` : ""}
+          . Contact Viora Tech to change it.
+        </p>
+      ) : null}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card id="profile">
           <CardHeader>

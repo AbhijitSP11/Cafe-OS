@@ -10,7 +10,9 @@ import { createClient } from "@/lib/supabase/server";
 import { activationReadiness, canActivate } from "@/lib/validation/onboarding";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { Field } from "@/components/app/action-form";
-import { changeTenantStatus, saveWhatsappAccount } from "../../actions";
+import { changeTenantStatus, saveSubscription, saveWhatsappAccount } from "../../actions";
+import { SUBSCRIPTION_STATUSES, subscriptionStatusLabel } from "@/lib/validation/platform";
+import { Textarea } from "@/components/ui/input";
 import { getTenantReadinessInput } from "../../queries";
 
 export const metadata = { title: "Business" };
@@ -34,6 +36,10 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
     .eq("tenant_id", id)
     .maybeSingle();
   if (!tenant) notFound();
+  const [{ data: sub }, { data: plans }] = await Promise.all([
+    supabase.from("subscriptions").select("*").eq("tenant_id", id).maybeSingle(),
+    supabase.from("plans").select("code, name, price_paise, is_active").order("sort"),
+  ]);
 
   const readiness = activationReadiness(await getTenantReadinessInput(id));
   const ready = canActivate(readiness);
@@ -94,6 +100,35 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
             <span className="text-muted-foreground">WhatsApp</span><span className="capitalize">{settings?.whatsapp_status?.replace("_", " ")}</span>
             <span className="text-muted-foreground">Members</span>
             <span>{(members ?? []).map((m) => `${m.display_name ?? "—"} (${m.role}${m.status !== "active" ? `, ${m.status}` : ""})`).join(", ") || "—"}</span>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2" id="subscription">
+          <CardHeader>
+            <CardTitle>Subscription</CardTitle>
+            <CardDescription>Billing is collected outside BatchFlow for now. Record the plan and the period the business has paid for.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ActionForm action={saveSubscription} className="grid gap-4 sm:grid-cols-3">
+              <input type="hidden" name="tenant_id" value={id} />
+              <Field name="plan_code" id="subscription_plan" label="Plan">
+                <NativeSelect defaultValue={sub?.plan_code ?? "trial"}>
+                  {(plans ?? []).filter((p) => p.is_active || p.code === sub?.plan_code).map((p) => (
+                    <option key={p.code} value={p.code}>{p.name} · ₹{(p.price_paise / 100).toLocaleString("en-IN")}/mo</option>
+                  ))}
+                </NativeSelect>
+              </Field>
+              <Field name="status" id="subscription_status" label="Status">
+                <NativeSelect defaultValue={sub?.status ?? "trialing"}>
+                  {SUBSCRIPTION_STATUSES.map((s) => <option key={s} value={s}>{subscriptionStatusLabel[s]}</option>)}
+                </NativeSelect>
+              </Field>
+              <Field name="trial_ends_at" label="Trial ends"><Input type="date" defaultValue={sub?.trial_ends_at ?? ""} /></Field>
+              <Field name="current_period_start" label="Paid period starts"><Input type="date" defaultValue={sub?.current_period_start ?? ""} /></Field>
+              <Field name="current_period_end" label="Paid period ends"><Input type="date" defaultValue={sub?.current_period_end ?? ""} /></Field>
+              <Field name="billing_note" label="Billing note (optional)" hint="E.g. how and when they paid."><Textarea rows={1} defaultValue={sub?.billing_note ?? ""} /></Field>
+              <div className="sm:col-span-3"><SubmitButton pendingText="Saving…">Save subscription</SubmitButton></div>
+            </ActionForm>
           </CardContent>
         </Card>
 
