@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, Boxes, ChartColumn, ChefHat, CreditCard, IndianRupee, LayoutDashboard,
-  MessageSquare, Plug, Receipt, Settings, Store, Users, Utensils, type LucideIcon,
+  MessageCircle, MessageSquare, Plug, Receipt, Settings, Store, Users, Utensils, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TONE_TEXT, type Tone } from "@/lib/tones";
@@ -12,13 +12,13 @@ import { TONE_TEXT, type Tone } from "@/lib/tones";
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard, receipt: Receipt, utensils: Utensils, boxes: Boxes,
   "chef-hat": ChefHat, users: Users, "indian-rupee": IndianRupee, "chart-column": ChartColumn,
-  settings: Settings, store: Store, "credit-card": CreditCard, activity: Activity, plug: Plug, "message-square": MessageSquare,
+  settings: Settings, store: Store, "credit-card": CreditCard, activity: Activity, plug: Plug, "message-square": MessageSquare, "message-circle": MessageCircle,
 };
 
 const ICON_TONE: Record<string, Tone> = {
   "layout-dashboard": "indigo", receipt: "sky", "chef-hat": "amber", "indian-rupee": "emerald",
   utensils: "rose", boxes: "violet", users: "teal", "chart-column": "indigo", settings: "slate",
-  "message-square": "emerald", store: "teal", "credit-card": "violet", activity: "rose", plug: "amber",
+  "message-square": "emerald", store: "teal", "credit-card": "violet", activity: "rose", plug: "amber", "message-circle": "emerald",
 };
 
 type Item = { href: string; label: string; icon: string; group?: string };

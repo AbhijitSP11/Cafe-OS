@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { processInbound } from "@/lib/whatsapp/inbound";
+import { sendNotification } from "@/lib/whatsapp/notify";
 
 /**
  * Persistent job runner (BRD §7.3). Claims due jobs from public.background_jobs
@@ -22,6 +24,18 @@ export const handlers: Record<string, Handler> = {
     if (!tenantId || !holdKey) throw new Error("reservation.expire: payload needs tenant_id and hold_key");
     const { error } = await db.rpc("expire_hold", { p_tenant: tenantId, p_hold_key: holdKey });
     if (error) throw new Error(error.message);
+  },
+  // A stored WhatsApp webhook message: run it through the ordering bot.
+  "whatsapp.inbound": async (db, job) => {
+    const id = Number(job.payload.inbound_id);
+    if (!Number.isInteger(id)) throw new Error("whatsapp.inbound: payload needs inbound_id");
+    await processInbound(db, id);
+  },
+  // An order update for the customer (created by the order_events trigger).
+  "notification.send": async (db, job) => {
+    const id = String(job.payload.notification_id ?? "");
+    if (!id) throw new Error("notification.send: payload needs notification_id");
+    await sendNotification(db, id);
   },
 };
 

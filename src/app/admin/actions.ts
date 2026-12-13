@@ -11,6 +11,8 @@ import { fromError, fromZod } from "@/lib/action-result";
 import type { ActionState } from "@/lib/action-state";
 import { activationReadiness, canActivate, createTenantSchema } from "@/lib/validation/onboarding";
 import { getTenantReadinessInput } from "./queries";
+import { whatsappAccountSchema } from "@/lib/validation/whatsapp";
+import { encryptToken } from "@/lib/whatsapp/crypto";
 
 export async function createTenant(_: ActionState, formData: FormData): Promise<ActionState> {
   let tenantId: string | null = null;
@@ -121,6 +123,57 @@ export async function changeTenantStatus(_: ActionState, formData: FormData): Pr
     revalidatePath(`/admin/businesses/${tenant_id}`);
     revalidatePath("/admin/businesses");
     return { ok: true, message: `Business is now ${next}.` };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+/**
+ * Connect (or update) a business's WhatsApp number. The access token is
+ * encrypted before storage and never sent back to the browser.
+ */
+export async function saveWhatsappAccount(_: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const actor = await authorizePlatformAdmin();
+    const parsed = whatsappAccountSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return fromZod(parsed.error);
+    const v = parsed.data;
+    const admin = createAdminClient();
+
+    let cipher: string | undefined;
+    if (v.access_token) {
+      if (!process.env.WHATSAPP_TOKEN_KEY) {
+        return { ok: false, fieldErrors: { access_token: ["Set WHATSAPP_TOKEN_KEY on the server before storing tokens, or use the platform WHATSAPP_ACCESS_TOKEN."] } };
+      }
+      cipher = encryptToken(v.access_token);
+    }
+    const { error } = await admin.from("whatsapp_accounts").upsert({
+      tenant_id: v.tenant_id,
+      phone_number_id: v.phone_number_id,
+      waba_id: v.waba_id,
+      display_phone: v.display_phone,
+      status: v.status,
+      order_update_template: v.order_update_template,
+      template_language: v.template_language,
+      ...(cipher ? { access_token_cipher: cipher } : {}),
+    });
+    if (error?.code === "23505") return { ok: false, fieldErrors: { phone_number_id: ["That number is already connected to another business."] } };
+    if (error) throw error;
+
+    await admin
+      .from("tenant_settings")
+      .update({ whatsapp_status: v.status === "disabled" ? "not_connected" : v.status })
+      .eq("tenant_id", v.tenant_id);
+    await audit({
+      tenantId: v.tenant_id,
+      actorUserId: actor.id,
+      action: "whatsapp.account_saved",
+      entityType: "whatsapp_accounts",
+      entityId: v.tenant_id,
+      metadata: { status: v.status, phone_number_id: v.phone_number_id, token_updated: Boolean(cipher) },
+    });
+    revalidatePath(`/admin/businesses/${v.tenant_id}`);
+    return { ok: true, message: "WhatsApp settings saved." };
   } catch (e) {
     return fromError(e);
   }

@@ -8,7 +8,9 @@ import { PageHeader } from "@/components/app/shell";
 import { requirePlatformAdmin } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { activationReadiness, canActivate } from "@/lib/validation/onboarding";
-import { changeTenantStatus } from "../../actions";
+import { Input, NativeSelect } from "@/components/ui/input";
+import { Field } from "@/components/app/action-form";
+import { changeTenantStatus, saveWhatsappAccount } from "../../actions";
 import { getTenantReadinessInput } from "../../queries";
 
 export const metadata = { title: "Business" };
@@ -26,6 +28,11 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
     supabase.from("tenant_users").select("id, role, status, display_name").eq("tenant_id", id),
     supabase.from("audit_logs").select("id, action, created_at").eq("tenant_id", id).order("created_at", { ascending: false }).limit(10),
   ]);
+  const { data: wa } = await supabase
+    .from("whatsapp_accounts")
+    .select("phone_number_id, waba_id, display_phone, status, order_update_template, template_language, updated_at")
+    .eq("tenant_id", id)
+    .maybeSingle();
   if (!tenant) notFound();
 
   const readiness = activationReadiness(await getTenantReadinessInput(id));
@@ -87,6 +94,39 @@ export default async function BusinessDetailPage({ params, searchParams }: PageP
             <span className="text-muted-foreground">WhatsApp</span><span className="capitalize">{settings?.whatsapp_status?.replace("_", " ")}</span>
             <span className="text-muted-foreground">Members</span>
             <span>{(members ?? []).map((m) => `${m.display_name ?? "—"} (${m.role}${m.status !== "active" ? `, ${m.status}` : ""})`).join(", ") || "—"}</span>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>WhatsApp connection</CardTitle>
+            <CardDescription>
+              From Meta&apos;s WhatsApp Manager. Point the app&apos;s webhook at <code>/api/whatsapp/webhook</code>. The access token is stored encrypted and never shown again. Leave it blank to keep the current one or to use the platform token.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ActionForm action={saveWhatsappAccount} className="grid gap-4 sm:grid-cols-2">
+              <input type="hidden" name="tenant_id" value={id} />
+              <Field name="phone_number_id" label="Phone number ID"><Input defaultValue={wa?.phone_number_id ?? ""} inputMode="numeric" placeholder="e.g. 106540352242922" /></Field>
+              <Field name="waba_id" label="WhatsApp Business account ID (optional)"><Input defaultValue={wa?.waba_id ?? ""} inputMode="numeric" /></Field>
+              <Field name="display_phone" label="Display number (optional)"><Input defaultValue={wa?.display_phone ?? ""} placeholder="+91 98xxx xxxxx" /></Field>
+              <Field name="status" label="Status">
+                <NativeSelect defaultValue={wa?.status ?? "pending"}>
+                  <option value="pending">Pending setup</option>
+                  <option value="test">Test number</option>
+                  <option value="production">Production (live)</option>
+                  <option value="disabled">Disabled</option>
+                </NativeSelect>
+              </Field>
+              <Field name="order_update_template" label="Order update template (optional)" hint="Approved utility template used outside the 24-hour window. Body: Your order {{1}} from {{2}} is {{3}}.">
+                <Input defaultValue={wa?.order_update_template ?? ""} placeholder="order_update" />
+              </Field>
+              <Field name="template_language" label="Template language"><Input defaultValue={wa?.template_language ?? "en"} /></Field>
+              <Field name="access_token" label="Access token" hint={wa ? "Leave blank to keep the stored token." : "System user token with whatsapp_business_messaging."} className="sm:col-span-2">
+                <Input type="password" autoComplete="off" />
+              </Field>
+              <div className="sm:col-span-2"><SubmitButton pendingText="Saving…">Save WhatsApp settings</SubmitButton></div>
+            </ActionForm>
           </CardContent>
         </Card>
 

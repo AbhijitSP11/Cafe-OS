@@ -85,6 +85,14 @@ Any failure rolls back everything, so a customer never holds a slot without stoc
 - **RLS**: `payment_submissions` is readable only with `payments.verify` (owners). Staff never see payment evidence.
 - **Kitchen board** (`/app/kitchen`, `kitchen.operate`): confirmed orders for today or tomorrow by slot, in To prepare → Preparing → Ready → Out for delivery columns, with a per-slot "to make" summary. Moves use `transition_order`; the page refreshes every 15 seconds while visible.
 
+## WhatsApp (Phase 4)
+
+- **Webhook** `/api/whatsapp/webhook`: GET answers Meta's verification with `WHATSAPP_VERIFY_TOKEN`; POST rejects anything without a valid `X-Hub-Signature-256` (HMAC of the raw body with `WHATSAPP_APP_SECRET`). Messages are routed to a tenant by `phone_number_id` (`whatsapp_accounts`), stored once in `whatsapp_inbound` (unique Meta message id, so redeliveries are ignored), queued as a `whatsapp.inbound` job and also processed right after the response via `after()`. Each stored message is claimed once (`received → processed`), so it never runs twice. Delivery statuses update `notifications` (forward only).
+- **Bot** (`src/lib/whatsapp/bot.ts`): a deterministic state machine over reply buttons and lists: welcome → day → items → quantity → cart → pickup/delivery → slot → name (→ address) → review → `place_order`, then UPI instructions and a 12-digit UTR or screenshot → `submit_payment`. Free text is used only for name, address, UTR and the keywords MENU, STOP, START, TALK. State lives in `whatsapp_sessions` and is saved before replies are sent.
+- **Human handoff**: “Talk to us” sets `handoff`; the bot stays silent until the customer sends MENU or the owner presses Resume bot on `/app/whatsapp`.
+- **Notifications**: a trigger on `order_events` inserts a `notifications` row and a `notification.send` job in the same transaction, only for orders whose source is `whatsapp`. Sending respects opt-out (STOP → `customers.service_opted_out_at`) and the 24-hour service window; outside it only the tenant's approved template (`order_update_template`, body `Your order {{1}} from {{2}} is {{3}}.`) is used, otherwise the row is marked skipped with the reason. 429/5xx errors are retried by the job queue; other errors mark the row failed. Order data never depends on a send succeeding.
+- **Credentials**: per-tenant tokens are AES-256-GCM encrypted with `WHATSAPP_TOKEN_KEY` and stored in a column no dashboard role can select; `WHATSAPP_ACCESS_TOKEN` is an optional platform-wide fallback. Until a number is connected, sends are skipped and the dev sandbox on `/app/whatsapp` runs the same bot with replies shown in the page.
+
 ## Known limitations
 
 - Logo is a URL field; Supabase Storage uploads (with tenant-scoped policies) come with payment evidence in Phase 3.
@@ -94,3 +102,5 @@ Any failure rolls back everything, so a customer never holds a slot without stoc
 - The WhatsApp journey is exercised through the dev simulator until the Meta integration (Phase 4).
 - A `payment_rejected` order never expires on its own; the owner cancels it if the customer doesn't resend.
 - Refunds for cancelled paid orders are tracked outside BatchFlow for now.
+- A WhatsApp message whose processing throws is marked failed and not retried, so an order step is never repeated; the owner sees it in the logs.
+- Product lists show at most 10 items per day (a WhatsApp list limit); paging is a later improvement.
