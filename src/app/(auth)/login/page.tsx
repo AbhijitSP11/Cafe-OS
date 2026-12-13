@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       footer={<Link href="/forgot-password" className="underline underline-offset-4">Forgot your password?</Link>}
     >
       {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-400">
+        <p role="alert" className="mb-4 text-sm text-destructive">
           That link is invalid or has expired. Sign in or request a new one.
         </p>
       ) : null}

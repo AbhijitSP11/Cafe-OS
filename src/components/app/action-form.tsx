@@ -43,7 +43,7 @@ export function FormMessage() {
   return (
     <p
       role={state.ok ? "status" : "alert"}
-      className={cn("text-sm", state.ok ? "text-emerald-400" : "text-red-400")}
+      className={cn("text-sm", state.ok ? "text-success" : "text-destructive")}
     >
       {state.message}
     </p>
@@ -78,7 +78,7 @@ export function Field({
         {children}
       </FieldContext.Provider>
       {errors?.length ? (
-        <p id={`${name}-error`} className="text-xs text-red-400">
+        <p id={`${name}-error`} className="text-xs text-destructive">
           {errors[0]}
         </p>
       ) : hint ? (

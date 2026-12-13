@@ -4,8 +4,8 @@ export function CapacityBar({ total, reserved, committed }: { total: number; res
   return (
     <div className="flex min-w-40 flex-col gap-1">
       <div className="flex h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${committed} confirmed, ${reserved} reserved, ${available} available of ${total}`}>
-        <div className="bg-primary" style={{ width: `${pct(committed)}%` }} />
-        <div className="bg-amber-400/70" style={{ width: `${pct(reserved)}%` }} />
+        <div className="bg-brand" style={{ width: `${pct(committed)}%` }} />
+        <div className="bg-brand/35" style={{ width: `${pct(reserved)}%` }} />
       </div>
       <p className="text-xs tabular-nums text-muted-foreground">
         <span className="text-foreground">{available}</span> left · {reserved} held · {committed} confirmed

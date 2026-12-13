@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowLeft, CalendarClock, IndianRupee, Receipt } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/app/stat-card";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,11 +40,11 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
 
   return (
     <>
-      <PageHeader title={customer.name ?? customer.phone} description={customer.phone} actions={<Link href="/app/customers" className="text-sm text-muted-foreground hover:underline">← All customers</Link>} />
+      <PageHeader title={customer.name ?? customer.phone} description={customer.phone} actions={<Button asChild variant="outline" size="sm"><Link href="/app/customers"><ArrowLeft /> All customers</Link></Button>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label="Orders" value={String(s.count)} />
-        <Stat label="Confirmed spend" value={formatPaise(s.valuePaise)} />
-        <Stat label="Last order" value={s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"} />
+        <StatCard label="Orders" icon={Receipt} tone="indigo" value={String(s.count)} />
+        <StatCard label="Confirmed spend" icon={IndianRupee} tone="emerald" value={formatPaise(s.valuePaise)} />
+        <StatCard label="Last order" icon={CalendarClock} tone="violet" value={s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Card>
@@ -63,7 +66,7 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
           </CardContent>
         </Card>
         <Card className="self-start">
-          <CardHeader><CardTitle className="text-base">Details</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Details</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-4 text-sm">
             <dl className="grid grid-cols-[7rem_1fr] gap-y-1">
               <dt className="text-muted-foreground">Prefers</dt><dd className="capitalize">{customer.preferred_method ?? "—"}</dd>
@@ -80,16 +83,5 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
         </Card>
       </div>
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardHeader className="pb-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
-      </CardHeader>
-    </Card>
   );
 }

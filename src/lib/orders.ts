@@ -21,12 +21,12 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   payment_rejected: "Payment rejected",
 };
 
-export const ORDER_STATUS_VARIANT: Record<OrderStatus, "default" | "secondary" | "success" | "warning" | "destructive" | "outline"> = {
+export const ORDER_STATUS_VARIANT: Record<OrderStatus, "default" | "secondary" | "success" | "warning" | "destructive" | "outline" | "info"> = {
   draft: "outline",
   reserved: "secondary",
   payment_pending: "warning",
   payment_review: "warning",
-  confirmed: "default",
+  confirmed: "info",
   preparing: "default",
   ready: "success",
   dispatched: "success",

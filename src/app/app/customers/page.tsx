@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Search, Users } from "lucide-react";
+import { InitialsAvatar } from "@/components/app/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +52,10 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
         actions={
           <form className="flex gap-2">
             <label htmlFor="q" className="sr-only">Search customers</label>
-            <Input id="q" name="q" defaultValue={q} placeholder="Name or phone" className="w-56" />
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input id="q" name="q" defaultValue={q} placeholder="Name or phone" className="w-64 pl-9" />
+            </div>
             <Button variant="outline" type="submit">Search</Button>
           </form>
         }
@@ -59,24 +64,37 @@ export default async function CustomersPage({ searchParams }: PageProps<"/app/cu
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
-              <tr><th className="px-5 py-3 font-medium">Customer</th><th className="font-medium">Orders</th><th className="font-medium">Confirmed spend</th><th className="pr-5 font-medium">Last order</th></tr>
+              <tr><th className="px-5 py-3">Customer</th><th>Orders</th><th>Confirmed spend</th><th className="pr-5">Last order</th></tr>
             </thead>
             <tbody>
               {(customers ?? []).map((c) => {
                 const s = stats.get(c.id)!;
                 return (
-                  <tr key={c.id} className="border-t border-border hover:bg-accent/40">
+                  <tr key={c.id} className="border-t border-border">
                     <td className="px-5 py-3">
-                      <Link href={`/app/customers/${c.id}`} className="font-medium hover:underline">{c.name ?? "—"}</Link>
-                      <p className="text-xs text-muted-foreground">{c.phone}</p>
+                      <div className="flex items-center gap-3">
+                        <InitialsAvatar label={c.name ?? c.phone} />
+                        <div className="min-w-0">
+                          <Link href={`/app/customers/${c.id}`} className="font-medium hover:underline underline-offset-4">{c.name ?? "—"}</Link>
+                          <p className="text-xs tabular-nums text-muted-foreground">{c.phone}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="tabular-nums">{s.count}</td>
-                    <td className="tabular-nums">{formatPaise(s.valuePaise)}</td>
+                    <td className="font-medium tabular-nums">{formatPaise(s.valuePaise)}</td>
                     <td className="pr-5 text-muted-foreground">{s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"}</td>
                   </tr>
                 );
               })}
-              {!customers?.length ? <tr><td colSpan={4} className="p-10 text-center text-muted-foreground">No customers yet.</td></tr> : null}
+              {!customers?.length ? (
+                <tr>
+                  <td colSpan={4} className="px-5 py-16 text-center">
+                    <span className="mx-auto grid size-11 place-items-center rounded-2xl border border-border bg-tint/[0.04] text-muted-foreground"><Users className="size-5" aria-hidden /></span>
+                    <p className="mt-3 font-medium">No customers yet</p>
+                    <p className="mt-1 text-sm text-muted-foreground">They appear here after their first order.</p>
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </CardContent>

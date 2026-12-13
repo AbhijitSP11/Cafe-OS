@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { InitialsAvatar } from "@/components/app/avatar";
+import { Button } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,7 +53,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
       <PageHeader
         title={`Order #${order.order_number}`}
         description={`Placed ${formatDateTime(order.created_at, tz)} via ${order.source}`}
-        actions={<Link href="/app/orders" className="text-sm text-muted-foreground hover:underline">← All orders</Link>}
+        actions={<Button asChild variant="outline" size="sm"><Link href="/app/orders"><ArrowLeft /> All orders</Link></Button>}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
@@ -75,7 +78,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
                   {order.delivery_fee_paise > 0 ? (
                     <tr className="border-t border-border"><td className="px-5 py-2 text-muted-foreground" colSpan={2}>Delivery fee</td><td className="py-2 pr-5 text-right tabular-nums">{formatPaise(order.delivery_fee_paise)}</td></tr>
                   ) : null}
-                  <tr className="border-t border-border font-semibold"><td className="px-5 py-3" colSpan={2}>Total</td><td className="py-3 pr-5 text-right tabular-nums">{formatPaise(order.total_paise)}</td></tr>
+                  <tr className="border-t border-border bg-tint/[0.02] font-semibold"><td className="px-5 py-3" colSpan={2}>Total</td><td className="py-3 pr-5 text-right tabular-nums">{formatPaise(order.total_paise)}</td></tr>
                 </tbody>
               </table>
               {order.customer_notes ? (
@@ -87,9 +90,10 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
           <Card>
             <CardHeader><CardTitle>History</CardTitle></CardHeader>
             <CardContent>
-              <ol className="flex flex-col gap-3 border-l border-border pl-4 text-sm">
+              <ol className="relative flex flex-col gap-4 pl-6 text-sm before:absolute before:inset-y-1.5 before:left-[0.3125rem] before:w-px before:bg-border">
                 {(events ?? []).map((e) => (
-                  <li key={e.id}>
+                  <li key={e.id} className="relative">
+                    <span aria-hidden className="absolute -left-6 top-1 size-2.5 rounded-full border-2 border-card bg-muted-foreground ring-1 ring-tint/15" />
                     <p className="font-medium">{ORDER_STATUS_LABEL[e.to_status as OrderStatus]}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(e.created_at, tz)} · {e.actor_type}
@@ -104,17 +108,22 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
 
         <div className="flex flex-col gap-6">
           <Card>
-            <CardHeader><CardTitle className="text-base">Customer</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Customer</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-1 text-sm">
-              <p className="font-medium">{order.customer_name ?? "—"}</p>
-              <p className="text-muted-foreground">{order.customer_phone}</p>
+              <div className="flex items-center gap-3">
+                <InitialsAvatar label={order.customer_name ?? order.customer_phone} className="size-10 text-xs" />
+                <div className="min-w-0">
+                  <p className="font-medium">{order.customer_name ?? "—"}</p>
+                  <p className="tabular-nums text-muted-foreground">{order.customer_phone}</p>
+                </div>
+              </div>
               {ctx.permissions.has("customers.view") ? (
-                <Link href={`/app/customers/${order.customer_id}`} className="mt-1 text-xs underline-offset-4 hover:underline">Customer history →</Link>
+                <Link href={`/app/customers/${order.customer_id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline underline-offset-4">Customer history <ArrowRight className="size-3.5" aria-hidden /></Link>
               ) : null}
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-base">Fulfilment</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Fulfilment</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-1 text-sm">
               <p><Badge variant="secondary" className="capitalize">{order.fulfilment_method}</Badge></p>
               <p>{formatDateTime(order.slot_starts_at, tz)} – {formatTime(order.slot_ends_at, tz)}</p>
@@ -123,7 +132,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Payment</CardTitle>
+              <CardTitle>Payment</CardTitle>
               <CardDescription>UPI verification arrives in Phase 3. Orders are confirmed only after you approve payment.</CardDescription>
             </CardHeader>
             <CardContent className="text-sm">
@@ -134,7 +143,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
 
           {next.length || canCancel ? (
             <Card>
-              <CardHeader><CardTitle className="text-base">Actions</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Actions</CardTitle></CardHeader>
               <CardContent className="flex flex-col gap-4">
                 {next.map((to) => (
                   <ActionForm key={to} action={changeOrderStatus} className="gap-2">

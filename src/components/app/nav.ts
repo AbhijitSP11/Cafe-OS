@@ -1,28 +1,28 @@
 import type { Permission } from "@/lib/auth/permissions";
 
-export type NavItem = { href: string; label: string; icon: string; permission: Permission };
+export type NavItem = { href: string; label: string; icon: string; permission: Permission; group?: string };
 
 /** Primary navigation (BRD §10). Items are hidden when the role lacks the permission. */
 export const TENANT_NAV: NavItem[] = [
-  { href: "/app", label: "Overview", icon: "layout-dashboard", permission: "dashboard.view" },
-  { href: "/app/orders", label: "Orders", icon: "receipt", permission: "orders.view" },
-  { href: "/app/menu", label: "Menu", icon: "utensils", permission: "menu.manage" },
-  { href: "/app/inventory", label: "Inventory", icon: "boxes", permission: "inventory.manage" },
-  { href: "/app/kitchen", label: "Kitchen", icon: "chef-hat", permission: "kitchen.operate" },
-  { href: "/app/customers", label: "Customers", icon: "users", permission: "customers.view" },
-  { href: "/app/payments", label: "Payments", icon: "indian-rupee", permission: "payments.verify" },
-  { href: "/app/reports", label: "Reports", icon: "chart-column", permission: "reports.view" },
-  { href: "/app/settings", label: "Settings", icon: "settings", permission: "settings.manage" },
+  { href: "/app", group: "Operations", label: "Overview", icon: "layout-dashboard", permission: "dashboard.view" },
+  { href: "/app/orders", group: "Operations", label: "Orders", icon: "receipt", permission: "orders.view" },
+  { href: "/app/kitchen", group: "Operations", label: "Kitchen", icon: "chef-hat", permission: "kitchen.operate" },
+  { href: "/app/payments", group: "Operations", label: "Payments", icon: "indian-rupee", permission: "payments.verify" },
+  { href: "/app/menu", group: "Catalog", label: "Menu", icon: "utensils", permission: "menu.manage" },
+  { href: "/app/inventory", group: "Catalog", label: "Inventory", icon: "boxes", permission: "inventory.manage" },
+  { href: "/app/customers", group: "Insights", label: "Customers", icon: "users", permission: "customers.view" },
+  { href: "/app/reports", group: "Insights", label: "Reports", icon: "chart-column", permission: "reports.view" },
+  { href: "/app/settings", group: "Workspace", label: "Settings", icon: "settings", permission: "settings.manage" },
 ];
 
 /** Shown only when the dev simulator is enabled. */
-export const SIMULATOR_NAV: NavItem = { href: "/app/simulator", label: "Order simulator", icon: "message-square", permission: "orders.manage" };
+export const SIMULATOR_NAV: NavItem = { href: "/app/simulator", group: "Developer", label: "Order simulator", icon: "message-square", permission: "orders.manage" };
 
 export const ADMIN_NAV = [
-  { href: "/admin", label: "Overview", icon: "layout-dashboard" },
-  { href: "/admin/businesses", label: "Businesses", icon: "store" },
-  { href: "/admin/subscriptions", label: "Subscriptions", icon: "credit-card" },
-  { href: "/admin/usage", label: "Usage", icon: "activity" },
-  { href: "/admin/integrations", label: "Integrations", icon: "plug" },
-  { href: "/admin/settings", label: "Platform Settings", icon: "settings" },
+  { href: "/admin", group: "Platform", label: "Overview", icon: "layout-dashboard" },
+  { href: "/admin/businesses", group: "Platform", label: "Businesses", icon: "store" },
+  { href: "/admin/subscriptions", group: "Platform", label: "Subscriptions", icon: "credit-card" },
+  { href: "/admin/usage", group: "Platform", label: "Usage", icon: "activity" },
+  { href: "/admin/integrations", group: "Configuration", label: "Integrations", icon: "plug" },
+  { href: "/admin/settings", group: "Configuration", label: "Platform Settings", icon: "settings" },
 ] as const;
