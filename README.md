@@ -10,11 +10,13 @@ Multi-tenant SaaS: one codebase, configured per business. Pilot tenant: JKT's Pa
 | Phase | Scope | State |
 |---|---|---|
 | 1. Foundation | Project structure, auth, tenants, roles, onboarding, business settings | Done (PR #1) |
-| 2. Commerce | Menu, batches, slots, atomic checkout, orders, customers, worker, dev simulator | **Done (PR #2)** |
-| 3. Payments & Kitchen | UPI evidence, manual verification, kitchen board | — |
-| 4. WhatsApp | Meta Cloud API, webhooks, notifications | — |
-| 5. Reporting | Metrics, daily and nightly summaries | — |
-| 6. SaaS admin & production | Subscriptions, usage, hardening, deploy | — |
+| 2. Commerce | Menu, batches, slots, atomic checkout, orders, customers, worker, dev simulator | Done (PR #2) |
+| 3. Payments & Kitchen | UPI evidence, manual verification, kitchen board | Done (PR #6) |
+| 4. WhatsApp | Meta Cloud API, webhooks, bot, notifications, handoff | Done (PR #7) |
+| 5. Reporting | Metrics, reports page, CSV, nightly summaries | Done (PR #8) |
+| 6. SaaS admin & production | Plans, subscriptions, usage, health, error alerts, security + concurrency suites, deploy guide | Done |
+
+Going live: follow [docs/deployment.md](docs/deployment.md).
 
 ## Getting started
 
@@ -60,13 +62,15 @@ pnpm lint && pnpm typecheck && pnpm build
 - **Reservation lifecycle:** all-or-nothing carts, idempotent hold keys, cut-off/paused/draft rejection, idempotent expiry, reserved→committed without double counting, expired holds revalidated (never silently confirmed), release/cancel, capacity can't drop below what's held.
 - **Jobs:** one expiry job per hold, `SKIP LOCKED` claims never overlap, exponential backoff then dead-letter.
 - **Checkout (`place_order`):** stock + slot reserved in one transaction, prices snapshotted, 5 identical requests → 1 order, full slots and the last unit can't be oversold under concurrency, wrong tenant/method/cut-off rejected, one customer per phone.
+- **Security sweep (`security.test.ts`):** every public table has RLS, anon can't touch any table or app function, every readable table has a row policy, security-definer functions pin `search_path`, and a second tenant's owner and staff can't read, update or delete a single row of another tenant in any `tenant_id` table.
+- **Concurrency (`concurrency.test.ts`):** 30 customers racing for 7 units, 10 copies of one order request, parallel approvals of one payment, approve vs reject races, one UTR on two orders, parallel nightly scheduling and duplicate webhook deliveries.
 - **Order state machine (`transition_order`):** illegal moves rejected, cancel releases stock and slot, confirm commits exactly once, expired orders are never silently confirmed, expiry is idempotent, staff can read orders but not the customer directory.
 
 ## Background jobs
 
 Production needs one of these running:
 
-- `pnpm worker`: a long-running process (any Node host). Safe to run several.
+- `pnpm worker` (or `pnpm worker:prod`, which reads real environment variables instead of `.env.local`): a long-running process on any Node host. Safe to run several.
 - or `GET /api/cron/jobs` every minute with `Authorization: Bearer $CRON_SECRET` (Vercel Cron, Supabase Cron + pg_net, or any scheduler).
 
 Either one claims due jobs from `background_jobs` and also sweeps overdue holds, so a lost job can't leave stock reserved.

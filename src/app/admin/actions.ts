@@ -13,6 +13,8 @@ import { activationReadiness, canActivate, createTenantSchema } from "@/lib/vali
 import { getTenantReadinessInput } from "./queries";
 import { whatsappAccountSchema } from "@/lib/validation/whatsapp";
 import { encryptToken } from "@/lib/whatsapp/crypto";
+import { planSchema, platformSettingsSchema, subscriptionSchema } from "@/lib/validation/platform";
+import { rupeesToPaise } from "@/lib/money";
 
 export async function createTenant(_: ActionState, formData: FormData): Promise<ActionState> {
   let tenantId: string | null = null;
@@ -174,6 +176,94 @@ export async function saveWhatsappAccount(_: ActionState, formData: FormData): P
     });
     revalidatePath(`/admin/businesses/${v.tenant_id}`);
     return { ok: true, message: "WhatsApp settings saved." };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+/** Record a business's plan and billing status (billing itself is manual for the MVP). */
+export async function saveSubscription(_: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const actor = await authorizePlatformAdmin();
+    const parsed = subscriptionSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return fromZod(parsed.error);
+    const v = parsed.data;
+    const admin = createAdminClient();
+
+    const { data: plan } = await admin.from("plans").select("code").eq("code", v.plan_code).maybeSingle();
+    if (!plan) return { ok: false, fieldErrors: { plan_code: ["That plan doesn't exist."] } };
+
+    const { data: before } = await admin.from("subscriptions").select("plan_code, status").eq("tenant_id", v.tenant_id).maybeSingle();
+    const { error } = await admin.from("subscriptions").upsert({
+      tenant_id: v.tenant_id,
+      plan_code: v.plan_code,
+      status: v.status,
+      trial_ends_at: v.trial_ends_at,
+      current_period_start: v.current_period_start,
+      current_period_end: v.current_period_end,
+      billing_note: v.billing_note,
+      updated_by: actor.id,
+    });
+    if (error) throw error;
+
+    await audit({
+      tenantId: v.tenant_id,
+      actorUserId: actor.id,
+      action: "subscription.updated",
+      entityType: "subscriptions",
+      entityId: v.tenant_id,
+      metadata: { from: before ?? null, to: { plan_code: v.plan_code, status: v.status, period_end: v.current_period_end } },
+    });
+    revalidatePath(`/admin/businesses/${v.tenant_id}`);
+    revalidatePath("/admin/subscriptions");
+    return { ok: true, message: "Subscription saved." };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+export async function savePlan(_: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const actor = await authorizePlatformAdmin();
+    const parsed = planSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return fromZod(parsed.error);
+    const v = parsed.data;
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("plans")
+      .update({
+        name: v.name,
+        price_paise: rupeesToPaise(v.price_rupees),
+        orders_per_month: v.orders_per_month,
+        staff_seats: v.staff_seats,
+        description: v.description,
+        is_active: v.is_active,
+      })
+      .eq("code", v.code)
+      .select("code");
+    if (error) throw error;
+    if (!data?.length) return { ok: false, message: "Plan not found." };
+    await audit({ tenantId: null, actorUserId: actor.id, action: "plan.updated", entityType: "plans", entityId: v.code, metadata: { price_paise: rupeesToPaise(v.price_rupees) } });
+    revalidatePath("/admin/subscriptions");
+    return { ok: true, message: `${v.name} saved.` };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+export async function savePlatformSettings(_: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const actor = await authorizePlatformAdmin();
+    const parsed = platformSettingsSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return fromZod(parsed.error);
+    const admin = createAdminClient();
+    const { data: plan } = await admin.from("plans").select("code").eq("code", parsed.data.default_plan_code).eq("is_active", true).maybeSingle();
+    if (!plan) return { ok: false, fieldErrors: { default_plan_code: ["Choose an active plan."] } };
+    const { error } = await admin.from("platform_settings").update(parsed.data).eq("id", true);
+    if (error) throw error;
+    await audit({ tenantId: null, actorUserId: actor.id, action: "platform_settings.updated", entityType: "platform_settings", entityId: null, metadata: {} });
+    revalidatePath("/admin/settings");
+    return { ok: true, message: "Platform settings saved." };
   } catch (e) {
     return fromError(e);
   }

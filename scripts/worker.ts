@@ -8,6 +8,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { hostname } from "node:os";
 import { runJobsOnce } from "../src/lib/jobs/runner";
+import { reportError } from "../src/lib/monitoring";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -30,7 +31,7 @@ async function loop() {
       const r = await runJobsOnce(db, worker);
       if (r.claimed || r.swept) console.log(`[worker] ${JSON.stringify(r)}`);
     } catch (e) {
-      console.error("[worker] run failed", e);
+      await reportError(e, { where: "worker", worker });
     }
     await new Promise((res) => setTimeout(res, pollMs));
   }

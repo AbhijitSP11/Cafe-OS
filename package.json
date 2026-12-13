@@ -13,7 +13,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "seed:dev": "tsx --env-file=.env.local scripts/seed-dev.ts",
-    "worker": "tsx --env-file=.env.local scripts/worker.ts"
+    "worker": "tsx --env-file=.env.local scripts/worker.ts",
+    "worker:prod": "tsx scripts/worker.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",

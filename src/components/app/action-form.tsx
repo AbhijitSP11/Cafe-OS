@@ -10,6 +10,7 @@ import { initialActionState, type ActionState } from "@/lib/action-state";
 import { FieldContext } from "@/components/ui/field-context";
 
 const FormStateContext = React.createContext<ActionState>(initialActionState);
+const FormPendingContext = React.createContext(false);
 
 export function ActionForm({
   action,
@@ -22,17 +23,28 @@ export function ActionForm({
   className?: string;
   resetOnSuccess?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
+  const [state, formAction, pending] = useActionState(action, initialActionState);
   const ref = React.useRef<HTMLFormElement>(null);
   React.useEffect(() => {
     if (resetOnSuccess && state.ok) ref.current?.reset();
   }, [state, resetOnSuccess]);
+  // Submitted through onSubmit, not the form's `action` prop: React resets a
+  // form after an action prop runs, which wiped what people typed whenever the
+  // server sent back a validation error. Reset now happens only on success,
+  // and only where resetOnSuccess asks for it.
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+    React.startTransition(() => formAction(data));
+  };
   return (
     <FormStateContext.Provider value={state}>
-      <form ref={ref} action={formAction} className={cn("flex flex-col gap-4", className)} noValidate>
-        {children}
-        <FormMessage />
-      </form>
+      <FormPendingContext.Provider value={pending}>
+        <form ref={ref} onSubmit={onSubmit} className={cn("flex flex-col gap-4", className)} noValidate>
+          {children}
+          <FormMessage />
+        </form>
+      </FormPendingContext.Provider>
     </FormStateContext.Provider>
   );
 }
@@ -56,8 +68,11 @@ export function Field({
   hint,
   children,
   className,
+  id: idProp,
 }: {
   name: string;
+  /** Defaults to name; set it when the same field name appears twice on a page. */
+  id?: string;
   label: string;
   hint?: string;
   /** An Input, Textarea or NativeSelect: it picks up id, name and ARIA from this field. */
@@ -66,23 +81,24 @@ export function Field({
 }) {
   const state = React.useContext(FormStateContext);
   const errors = state.fieldErrors?.[name];
-  const describedBy = errors?.length ? `${name}-error` : hint ? `${name}-hint` : undefined;
+  const id = idProp ?? name;
+  const describedBy = errors?.length ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {/* Context, not cloneElement: children may arrive from the server as
           lazy references, which can't be cloned (React error #130). */}
       <FieldContext.Provider
-        value={{ id: name, name, "aria-invalid": errors?.length ? true : undefined, "aria-describedby": describedBy }}
+        value={{ id, name, "aria-invalid": errors?.length ? true : undefined, "aria-describedby": describedBy }}
       >
         {children}
       </FieldContext.Provider>
       {errors?.length ? (
-        <p id={`${name}-error`} className="text-xs text-destructive">
+        <p id={`${id}-error`} className="text-xs text-destructive">
           {errors[0]}
         </p>
       ) : hint ? (
-        <p id={`${name}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -91,7 +107,8 @@ export function Field({
 }
 
 export function SubmitButton({ children, pendingText, ...props }: ButtonProps & { pendingText?: string }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = React.useContext(FormPendingContext) || status.pending;
   return (
     <Button type="submit" disabled={pending || props.disabled} {...props}>
       {pending ? (pendingText ?? "Saving…") : children}
