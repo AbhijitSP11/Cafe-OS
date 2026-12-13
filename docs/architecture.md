@@ -93,13 +93,18 @@ Any failure rolls back everything, so a customer never holds a slot without stoc
 - **Notifications**: a trigger on `order_events` inserts a `notifications` row and a `notification.send` job in the same transaction, only for orders whose source is `whatsapp`. Sending respects opt-out (STOP → `customers.service_opted_out_at`) and the 24-hour service window; outside it only the tenant's approved template (`order_update_template`, body `Your order {{1}} from {{2}} is {{3}}.`) is used, otherwise the row is marked skipped with the reason. 429/5xx errors are retried by the job queue; other errors mark the row failed. Order data never depends on a send succeeding.
 - **Credentials**: per-tenant tokens are AES-256-GCM encrypted with `WHATSAPP_TOKEN_KEY` and stored in a column no dashboard role can select; `WHATSAPP_ACCESS_TOKEN` is an optional platform-wide fallback. Until a number is connected, sends are skipped and the dev sandbox on `/app/whatsapp` runs the same bot with replies shown in the page.
 
+## Reporting (Phase 5)
+
+- **One source of numbers**: `report_summary(tenant, from, to)` (service role only, called after a `reports.view` check) returns every figure the reports page, overview and nightly summary show. Days are the tenant's local days. Sales count only orders with a **verified** payment; pending payments are shown separately and never added to sales. Ranges are capped at 366 days.
+- **Reports page** (`/app/reports`, `reports.view`): today / 7 / 30 days / this month; confirmed sales, orders, average order, pending verification, a daily sales chart (with a table view), pickup vs delivery, product performance and batch utilisation (committed vs capacity). CSV export at `/app/reports/export` escapes formula-like cells.
+- **Nightly summary**: each job-runner pass calls `schedule_nightly_summaries()`, which enqueues one `report.nightly` job per tenant once its local clock passes `tenant_settings.summary_hour` (default 21:00), deduped per day. The job stores the summary in `daily_summaries` and delivers it by email (Resend, when `RESEND_API_KEY` and `SUMMARY_FROM_EMAIL` are set) and WhatsApp (when the business has an approved `summary_template`); each channel's outcome is recorded in `delivery`, and an unconfigured channel is marked skipped.
+
 ## Known limitations
 
 - Logo is a URL field; Supabase Storage uploads (with tenant-scoped policies) come with payment evidence in Phase 3.
 - Auth-gated routes set `export const instant = false` and block on the server; streaming them behind Suspense is a later optimisation.
 - A signed-in non-admin who opens `/admin` is redirected client-side after the static `<title>` streams; no data is rendered.
 - Product variants and add-ons aren't modelled yet; each variant is its own product for now.
-- The WhatsApp journey is exercised through the dev simulator until the Meta integration (Phase 4).
 - A `payment_rejected` order never expires on its own; the owner cancels it if the customer doesn't resend.
 - Refunds for cancelled paid orders are tracked outside BatchFlow for now.
 - A WhatsApp message whose processing throws is marked failed and not retried, so an order step is never repeated; the owner sees it in the logs.
