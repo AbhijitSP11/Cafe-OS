@@ -48,7 +48,7 @@ export function SidebarNav({ items, root }: { items: Item[]; root: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-tint/[0.04] hover:text-foreground",
+                  "group relative flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-[color,background-color,transform] duration-200 active:scale-[0.98] motion-reduce:transform-none hover:bg-tint/[0.04] hover:text-foreground",
                   active && "bg-tint/[0.06] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05)]",
                 )}
               >
