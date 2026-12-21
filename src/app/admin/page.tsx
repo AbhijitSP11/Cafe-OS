@@ -46,12 +46,12 @@ export default async function AdminOverview() {
         description="Every business on BatchFlow, their plans and this month's activity."
         actions={<Button asChild><Link href="/admin/businesses/new"><Plus /> Onboard a business</Link></Button>}
       />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Active businesses" icon={Store} tone="emerald" value={String(count("active"))} hint="Live on BatchFlow" href="/admin/businesses" />
         <StatCard label="Onboarding" icon={Rocket} tone="sky" value={String(count("onboarding"))} hint="Still in setup" href="/admin/businesses" />
         <StatCard label="Suspended" icon={PauseCircle} tone="amber" value={String(count("suspended"))} hint="Access paused" href="/admin/businesses" />
       </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Paying subscriptions" icon={CreditCard} tone="indigo" value={String(subCount("active"))} hint={`${subCount("trialing")} on trial · ${subCount("past_due")} payment due`} href="/admin/subscriptions" />
         <StatCard label="Monthly plan revenue" icon={IndianRupee} tone="violet" value={formatPaise(mrr)} hint="Active plans at their list price" href="/admin/subscriptions" />
         <StatCard label="Orders this month" icon={Receipt} tone="teal" value={String(orders)} hint="Across all businesses" href="/admin/usage" />

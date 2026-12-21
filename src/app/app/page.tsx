@@ -93,11 +93,10 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Remaining batch capacity"
           icon={Boxes} tone="amber"
-         
           value={cap.total ? String(remaining) : "No batches"}
           unit={cap.total ? `/ ${cap.total}` : undefined}
           progress={cap.total ? { committed: cap.committed / cap.total, reserved: cap.reserved / cap.total } : undefined}
@@ -108,7 +107,6 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         <StatCard
           label="Today's orders"
           icon={Receipt} tone="indigo"
-         
           value={canSeeOrders ? String(orders.length) : "—"}
           hint={ctx.permissions.has("reports.view") ? `${formatPaise(confirmedSales)} confirmed sales` : undefined}
           href={canSeeOrders ? "/app/orders?status=all" : undefined}
@@ -116,7 +114,6 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         <StatCard
           label="Awaiting payment"
           icon={Clock3} tone="sky"
-         
           value={canSeeOrders ? String(awaitingPayment) : "—"}
           hint="Reserved, payment not sent yet"
           href={canSeeOrders ? "/app/orders?status=payment_pending" : undefined}
@@ -124,7 +121,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
       </div>
 
       {canSeeOrders ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Payments to verify" icon={IndianRupee} tone="emerald" value={String(toVerify)} hint="Customers sent a UPI reference" href={ctx.permissions.has("payments.verify") ? "/app/payments" : undefined} />
           <StatCard label="In the kitchen" icon={ChefHat} tone="amber" value={String(inKitchen)} hint="Confirmed or being prepared" href={ctx.permissions.has("kitchen.operate") ? "/app/kitchen" : undefined} />
           <StatCard label="Ready" icon={PackageCheck} tone="teal" value={String(ready)} hint="Waiting for pickup or dispatch" href={ctx.permissions.has("kitchen.operate") ? "/app/kitchen" : undefined} />
@@ -132,7 +129,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/app">) 
         </div>
       ) : null}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr] *:min-w-0">
         <Card>
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div className="flex flex-col gap-1">

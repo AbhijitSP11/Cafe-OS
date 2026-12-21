@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Dark-first theme (BRD §10). Light theme tokens can be added under .light. */
 :root {
   /* "Graphite" light theme (default): neutral greys, one muted indigo accent used sparingly. */
   --background: oklch(0.968 0.002 286);
@@ -105,14 +104,42 @@ body {
     color: var(--muted-foreground);
     white-space: nowrap;
   }
+  /* Hand-written tables set padding on the first and last cells; this keeps the columns between them apart. */
+  :where(th, td):not(:last-child) {
+    padding-inline-end: 1rem;
+  }
   tbody tr {
     transition: background-color 120ms ease;
   }
   tbody tr:hover {
     background: color-mix(in oklch, var(--tint) 2.2%, transparent);
   }
+  /* Every interactive element gets a visible keyboard focus ring; components with their own ring opt out. */
+  :where(a, button, summary, select, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  /* Tables scroll sideways on small screens instead of squeezing every cell onto several lines. */
+  @media (max-width: 47.99rem) {
+    th,
+    td {
+      white-space: nowrap;
+    }
+    td.wrap,
+    td .wrap {
+      white-space: normal;
+    }
+  }
   ::selection {
     background: color-mix(in oklch, var(--brand) 40%, transparent);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

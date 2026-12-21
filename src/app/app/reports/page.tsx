@@ -55,14 +55,14 @@ export default async function ReportsPage({ searchParams }: PageProps<"/app/repo
         <SegmentedNav label="Date range" active={range.key} items={RANGES.map((x) => ({ key: x.key, label: x.label, href: `/app/reports?range=${x.key}` }))} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Confirmed sales" icon={IndianRupee} tone="emerald" value={formatPaise(r.sales_paise)} hint={`${r.orders_confirmed} paid orders`} />
         <StatCard label="Orders" icon={Receipt} tone="indigo" value={String(r.orders_total)} hint={`${r.completed} completed · ${r.cancelled} cancelled · ${r.expired} expired`} href={`/app/orders?status=all`} />
-        <StatCard label="Average order" icon={ShoppingBag} tone="violet" value={formatPaise(r.avg_order_paise)} hint="Across paid orders" />
+        <StatCard label="Average order" icon={ShoppingBag} tone="violet" value={formatPaise(Math.round(r.avg_order_paise / 100) * 100)} hint="Across paid orders" />
         <StatCard label="Awaiting payment" icon={Clock3} tone="sky" value={String(r.pending_count)} hint={`${formatPaise(r.pending_paise)} not counted as sales`} href="/app/payments" />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr] *:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Confirmed sales by day</CardTitle>
@@ -86,7 +86,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/app/repo
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2 *:min-w-0">
         <Card>
           <CardHeader><CardTitle>Product performance</CardTitle><CardDescription>Paid orders only.</CardDescription></CardHeader>
           <CardContent className="overflow-x-auto p-0">

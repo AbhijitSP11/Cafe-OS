@@ -68,7 +68,7 @@ export default async function SubscriptionsPage() {
 
       <h2 className="mb-3 mt-8 text-base font-semibold">Plans</h2>
       <p className="mb-4 text-sm text-muted-foreground">Prices and limits are placeholders until you set them. Limits are shown on the Usage page; they don&apos;t block orders.</p>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 *:min-w-0">
         {(plans ?? []).map((p) => (
           <Card key={p.code}>
             <CardHeader>

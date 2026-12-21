@@ -91,7 +91,7 @@ export function Simulator({ business, days }: { business: Business; days: SimDay
   const fieldError = (f: string) => (result && !result.ok ? result.fieldErrors?.[f]?.[0] : undefined);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[26rem_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[26rem_1fr] *:min-w-0">
       <div className="flex flex-col gap-3">
         <div role="note" className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

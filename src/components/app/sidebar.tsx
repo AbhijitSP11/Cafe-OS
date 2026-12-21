@@ -33,11 +33,11 @@ export function SidebarNav({ items, root }: { items: Item[]; root: string }) {
     else groups.push({ name: item.group, items: [item] });
   }
   return (
-    <nav className="flex gap-0.5 md:flex-col md:gap-5" aria-label="Main">
+    <nav className="flex flex-col gap-5" aria-label="Main">
       {groups.map((g, i) => (
-        <div key={g.name ?? i} className="flex gap-0.5 md:flex-col">
+        <div key={g.name ?? i} className="flex flex-col gap-0.5">
           {g.name ? (
-            <p className="mb-1.5 hidden px-3 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground/60 md:block">{g.name}</p>
+            <p className="mb-1.5 px-3 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground/80">{g.name}</p>
           ) : null}
           {g.items.map((item) => {
             const Icon = ICONS[item.icon] ?? LayoutDashboard;
@@ -52,7 +52,7 @@ export function SidebarNav({ items, root }: { items: Item[]; root: string }) {
                   active && "bg-tint/[0.06] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05)]",
                 )}
               >
-                <span aria-hidden className={cn("absolute inset-y-2 -left-3 hidden w-0.5 origin-center rounded-r-full bg-brand transition-[transform,opacity] duration-300 ease-out md:block", active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0")} />
+                <span aria-hidden className={cn("absolute inset-y-2 -left-3 w-0.5 origin-center rounded-r-full bg-brand transition-[transform,opacity] duration-300 ease-out md:block", active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0")} />
                 <Icon className={cn("size-4 transition-[opacity,transform] duration-200 group-hover:scale-110 motion-reduce:group-hover:scale-100", TONE_TEXT[ICON_TONE[item.icon] ?? "slate"], active ? "opacity-100" : "opacity-75 group-hover:opacity-100")} aria-hidden />
                 {item.label}
               </Link>

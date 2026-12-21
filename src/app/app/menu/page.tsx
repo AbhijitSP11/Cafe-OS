@@ -44,7 +44,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/app/menu">)
         actions={<Button asChild><Link href="/app/menu/new"><Plus /> Add product</Link></Button>}
       />
       {saved ? <p role="status" className="mb-4 text-sm text-success">Product saved.</p> : null}
-      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_18rem] *:min-w-0">
         <div className="flex flex-col gap-6">
           {groups.length === 0 ? (
             <Card><CardContent className="p-10 text-center text-sm text-muted-foreground">No products yet. Add your first one.</CardContent></Card>

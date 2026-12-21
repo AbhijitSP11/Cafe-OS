@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { SidebarNav } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
+import { ResponsiveSidebar } from "./responsive-sidebar";
 
 export function BrandMark({ className = "size-8 text-sm" }: { className?: string }) {
   return (
@@ -27,18 +28,26 @@ export function AppShell({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const brand = (
+    <Link href={root} className="flex items-center gap-2.5 rounded-lg px-2 text-[0.9375rem] font-semibold tracking-tight">
+      <BrandMark />
+      BatchFlow
+    </Link>
+  );
   return (
     <div className="flex min-h-dvh flex-col bg-background md:flex-row">
-      <aside className="flex flex-col gap-4 border-b border-border p-4 md:sticky md:top-0 md:h-dvh md:w-64 md:shrink-0 md:gap-5 md:border-b-0 md:px-4 md:py-5">
-        <Link href={root} className="flex items-center gap-2.5 px-2 text-[0.9375rem] font-semibold tracking-tight">
-          <BrandMark />
-          BatchFlow
-        </Link>
+      <a
+        href="#main-content"
+        className="sr-only z-[60] rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to content
+      </a>
+      <ResponsiveSidebar brand={brand}>
         {header}
-        <div className="-mx-1 overflow-x-auto md:mx-0 md:flex-1 md:overflow-y-auto md:overflow-x-visible">
+        <div className="flex-1 md:overflow-y-auto">
           <SidebarNav items={nav} root={root} />
         </div>
-        <div className="flex gap-1 md:flex-col md:border-t md:border-border md:pt-3">
+        <div className="flex flex-col gap-0.5 border-t border-border pt-3">
           {footer}
           <ThemeToggle />
           <form action="/auth/signout" method="post">
@@ -50,9 +59,9 @@ export function AppShell({
             </button>
           </form>
         </div>
-      </aside>
-      <main className="min-w-0 flex-1 md:py-2 md:pr-2">
-        <div className="min-h-full bg-panel p-4 sm:p-6 md:rounded-2xl md:border md:border-border md:p-8 md:shadow-[inset_0_1px_0_0_oklch(1_0_0/0.03)] lg:p-10">
+      </ResponsiveSidebar>
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none md:py-2 md:pr-2">
+        <div className="min-h-full bg-panel px-4 py-6 sm:p-6 md:rounded-2xl md:border md:border-border md:p-8 md:shadow-[inset_0_1px_0_0_oklch(1_0_0/0.03)] lg:p-10">
           <div className="mx-auto w-full max-w-[90rem]">{children}</div>
         </div>
       </main>
@@ -72,11 +81,11 @@ export function PageHeader({
   eyebrow?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? <div className="mb-2 text-xs font-medium text-muted-foreground">{eyebrow}</div> : null}
-        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
-        {description ? <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+        <h1 className="text-2xl font-semibold leading-tight sm:text-[1.75rem] tracking-[-0.02em]">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-sm text-pretty text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

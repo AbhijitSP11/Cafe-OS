@@ -15,6 +15,7 @@ import { getTenantTimezone } from "@/lib/tenant-settings";
 import { formatDateTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
 import { summarizeOrders } from "@/lib/customers";
+import { formatPhone } from "@/lib/utils";
 import { updateCustomerNotes } from "../actions";
 
 export const metadata = { title: "Customer" };
@@ -40,13 +41,13 @@ export default async function CustomerPage({ params }: PageProps<"/app/customers
 
   return (
     <>
-      <PageHeader title={customer.name ?? customer.phone} description={customer.phone} actions={<Button asChild variant="outline" size="sm"><Link href="/app/customers"><ArrowLeft /> All customers</Link></Button>} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <PageHeader title={customer.name ?? formatPhone(customer.phone)} description={formatPhone(customer.phone)} actions={<Button asChild variant="outline" size="sm"><Link href="/app/customers"><ArrowLeft /> All customers</Link></Button>} />
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Orders" icon={Receipt} tone="indigo" value={String(s.count)} />
         <StatCard label="Confirmed spend" icon={IndianRupee} tone="emerald" value={formatPaise(s.valuePaise)} />
         <StatCard label="Last order" icon={CalendarClock} tone="violet" value={s.lastOrderAt ? formatDateTime(s.lastOrderAt, tz) : "—"} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem] *:min-w-0">
         <Card>
           <CardHeader><CardTitle>Order history</CardTitle></CardHeader>
           <CardContent className="overflow-x-auto p-0">

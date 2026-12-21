@@ -46,7 +46,7 @@ export default async function SettingsPage() {
           . Contact Viora Tech to change it.
         </p>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2 *:min-w-0">
         <Card id="profile">
           <CardHeader>
             <CardTitle>Business profile</CardTitle>

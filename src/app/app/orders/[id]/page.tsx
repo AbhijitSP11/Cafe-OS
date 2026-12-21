@@ -15,7 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getTenantTimezone } from "@/lib/tenant-settings";
 import { formatDateTime, formatTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
-import { CANCEL_REASONS, ORDER_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_PERMISSION, reasonLabel, type OrderStatus } from "@/lib/orders";
+import { CANCEL_REASONS, ORDER_SOURCE_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, ORDER_TRANSITIONS, TRANSITION_PERMISSION, reasonLabel, type OrderStatus } from "@/lib/orders";
+import { formatPhone } from "@/lib/utils";
 import { changeOrderStatus } from "../actions";
 
 export const metadata = { title: "Order" };
@@ -61,10 +62,10 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
     <>
       <PageHeader
         title={`Order #${order.order_number}`}
-        description={`Placed ${formatDateTime(order.created_at, tz)} via ${order.source}`}
+        description={`Placed ${formatDateTime(order.created_at, tz)} via ${ORDER_SOURCE_LABEL[order.source] ?? order.source}`}
         actions={<Button asChild variant="outline" size="sm"><Link href="/app/orders"><ArrowLeft /> All orders</Link></Button>}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem] *:min-w-0">
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader className="flex-row items-center justify-between gap-2">
@@ -123,7 +124,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
                 <InitialsAvatar label={order.customer_name ?? order.customer_phone} className="size-10 text-xs" />
                 <div className="min-w-0">
                   <p className="font-medium">{order.customer_name ?? "—"}</p>
-                  <p className="tabular-nums text-muted-foreground">{order.customer_phone}</p>
+                  <p className="tabular-nums text-muted-foreground">{formatPhone(order.customer_phone)}</p>
                 </div>
               </div>
               {ctx.permissions.has("customers.view") ? (
@@ -145,7 +146,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/app/orders
               <CardDescription>The order is confirmed only after a UPI reference is checked and approved.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
-              <p className="capitalize">{order.payment_status.replace(/_/g, " ")}</p>
+              <p className="font-medium">{PAYMENT_STATUS_LABEL[order.payment_status] ?? order.payment_status.replace(/_/g, " ")}</p>
               {order.expires_at ? <p className="text-muted-foreground">Hold expires {formatTime(order.expires_at, tz)}</p> : null}
               {(payments ?? []).map((p) => (
                 <div key={p.id} className="rounded-md border border-border p-3">
