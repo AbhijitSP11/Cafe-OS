@@ -120,3 +120,17 @@ export function reasonLabel(note: string | null | undefined): string | null {
     note
   );
 }
+
+/** Plain-language payment states for staff screens. */
+export const PAYMENT_STATUS_LABEL: Record<string, string> = {
+  not_initiated: "Not started",
+  awaiting_submission: "Waiting for the customer to pay",
+  submitted: "UPI reference received",
+  under_review: "Being checked",
+  verified: "Approved",
+  rejected: "Rejected",
+  refunded: "Refunded",
+};
+
+/** Where an order came from, as shown to staff. */
+export const ORDER_SOURCE_LABEL: Record<string, string> = { whatsapp: "WhatsApp", simulator: "the simulator", dashboard: "the dashboard" };

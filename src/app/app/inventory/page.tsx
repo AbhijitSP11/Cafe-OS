@@ -49,11 +49,11 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
         title="Inventory"
         description="Daily production batches and pickup/delivery slots. Customers can only order what's available here."
         actions={
-          <div className="flex items-center gap-1">
+          <div className="flex w-full items-center gap-1 sm:w-auto">
             <Button asChild variant="outline" size="icon" aria-label="Previous day"><Link href={`/app/inventory?date=${addDays(date, -1)}`}><ChevronLeft /></Link></Button>
-            <form className="flex gap-1">
+            <form className="flex flex-1 gap-1 sm:flex-none">
               <label htmlFor="date" className="sr-only">Date</label>
-              <Input id="date" type="date" name="date" defaultValue={date} className="w-40" />
+              <Input id="date" type="date" name="date" defaultValue={date} className="min-w-0 flex-1 sm:w-40 sm:flex-none" />
               <Button variant="outline" type="submit">Go</Button>
             </form>
             <Button asChild variant="outline" size="icon" aria-label="Next day"><Link href={`/app/inventory?date=${addDays(date, 1)}`}><ChevronRight /></Link></Button>
@@ -62,7 +62,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
       />
       <p className="mb-4 text-sm font-medium">{formatDate(date)}{date === today ? " · Today" : ""}</p>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_20rem] *:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Production batches</CardTitle>
@@ -77,7 +77,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
                 {(batches ?? []).map((b) => {
                   const product = Array.isArray(b.products) ? b.products[0] : b.products;
                   return (
-                    <tr key={b.id} className="border-t border-border align-top">
+                    <tr key={b.id} className="border-t border-border align-middle">
                       <td className="px-5 py-3">
                         <p className="font-medium">{product?.name}</p>
                         <div className="mt-1 flex gap-1">
@@ -98,7 +98,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
                         <form action={setBatchStatus}>
                           <input type="hidden" name="id" value={b.id} />
                           <input type="hidden" name="status" value={b.status === "open" ? "paused" : "open"} />
-                          <Button size="sm" variant="ghost" type="submit">{b.status === "open" ? "Pause" : "Open"}</Button>
+                          <Button size="sm" variant="ghost" type="submit" aria-label={`${b.status === "open" ? "Pause" : "Open"} ${product?.name ?? "batch"}`}>{b.status === "open" ? "Pause" : "Open"}</Button>
                         </form>
                       </td>
                     </tr>
@@ -144,7 +144,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
               </thead>
               <tbody>
                 {(slots ?? []).map((s) => (
-                  <tr key={s.id} className="border-t border-border align-top">
+                  <tr key={s.id} className="border-t border-border align-middle">
                     <td className="px-5 py-3">
                       <p className="font-medium">{formatTime(s.starts_at, tz)} – {formatTime(s.ends_at, tz)}</p>
                       <div className="mt-1 flex gap-1">
@@ -157,7 +157,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
                     <td className="py-3">
                       <ActionForm action={setSlotCapacity} className="flex-row items-start gap-1">
                         <input type="hidden" name="id" value={s.id} />
-                        <Input name="capacity" type="number" min={0} defaultValue={s.capacity} className="w-20" aria-label="Slot capacity" />
+                        <Input name="capacity" type="number" min={0} defaultValue={s.capacity} className="w-20" aria-label={`Capacity for ${s.method} slot at ${formatTime(s.starts_at, tz)}`} />
                         <SubmitButton size="sm" variant="outline" pendingText="…">Set</SubmitButton>
                       </ActionForm>
                     </td>
@@ -165,7 +165,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/app/in
                       <form action={setSlotStatus}>
                         <input type="hidden" name="id" value={s.id} />
                         <input type="hidden" name="status" value={s.status === "open" ? "paused" : "open"} />
-                        <Button size="sm" variant="ghost" type="submit">{s.status === "open" ? "Pause" : "Open"}</Button>
+                        <Button size="sm" variant="ghost" type="submit" aria-label={`${s.status === "open" ? "Pause" : "Open"} ${s.method} slot at ${formatTime(s.starts_at, tz)}`}>{s.status === "open" ? "Pause" : "Open"}</Button>
                       </form>
                     </td>
                   </tr>

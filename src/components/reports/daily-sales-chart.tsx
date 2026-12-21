@@ -23,6 +23,8 @@ export function DailySalesChart({ days }: { days: Day[] }) {
   const max = niceMax(Math.max(...days.map((d) => d.sales_paise), 0));
   const ticks = [0, max / 2, max];
   const labelEvery = Math.ceil(days.length / 8);
+  // Phones fit about four date labels under the axis.
+  const labelEveryNarrow = Math.ceil(days.length / 4);
   const best = days.reduce((a, d) => (d.sales_paise > a.sales_paise ? d : a), days[0]);
 
   return (
@@ -55,7 +57,7 @@ export function DailySalesChart({ days }: { days: Day[] }) {
             })}
           </ol>
           <div className="absolute inset-x-0 bottom-0 flex gap-0.5 text-[0.6875rem] text-muted-foreground" aria-hidden>
-            {days.map((d, i) => <span key={d.date} className="flex-1 truncate text-center">{i % labelEvery === 0 ? shortDay(d.date) : ""}</span>)}
+            {days.map((d, i) => <span key={d.date} className={`flex-1 truncate text-center ${i % labelEveryNarrow === 0 ? "" : "max-sm:invisible"} ${i % labelEvery === 0 ? "" : "sm:invisible"}`}>{i % labelEvery === 0 || i % labelEveryNarrow === 0 ? shortDay(d.date) : ""}</span>)}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { getTenantTimezone } from "@/lib/tenant-settings";
 import { formatDateTime } from "@/lib/dates";
 import { simulatorEnabled } from "@/lib/simulator";
 import { resumeBot } from "./actions";
+import { formatPhone } from "@/lib/utils";
 import { WhatsAppSandbox } from "./sandbox";
 
 export const metadata = { title: "WhatsApp" };
@@ -37,7 +38,7 @@ export default async function WhatsAppPage() {
   return (
     <>
       <PageHeader title="WhatsApp" description="Customers order from your WhatsApp number with buttons and lists. Order updates are sent automatically." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_26rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_26rem] *:min-w-0">
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3">
@@ -67,7 +68,7 @@ export default async function WhatsAppPage() {
                       <div className="flex items-center gap-3">
                         <Hand className="size-4 text-warning" aria-hidden />
                         <div>
-                          <p className="font-medium tabular-nums">{h.phone}</p>
+                          <p className="font-medium tabular-nums">{formatPhone(h.phone)}</p>
                           <p className="text-xs text-muted-foreground">Asked {h.handoff_at ? formatDateTime(h.handoff_at, tz) : "—"}{h.last_inbound_at ? ` · last message ${formatDateTime(h.last_inbound_at, tz)}` : ""}</p>
                         </div>
                       </div>
@@ -100,7 +101,7 @@ export default async function WhatsAppPage() {
                     return (
                       <tr key={n.id} className="border-t border-border align-top">
                         <td className="px-5 py-2.5">{KIND_LABEL[n.kind] ?? n.kind}{o ? <span className="font-mono text-xs text-muted-foreground"> · #{o.order_number}</span> : null}</td>
-                        <td className="py-2.5 tabular-nums">{n.phone}</td>
+                        <td className="py-2.5 tabular-nums">{formatPhone(n.phone)}</td>
                         <td className="py-2.5">
                           <Badge variant={NOTE_VARIANT[n.status] ?? "secondary"} className="capitalize">{n.status}</Badge>
                           {n.last_error ? <p className="mt-1 max-w-64 text-xs text-muted-foreground">{n.last_error}{n.attempts > 1 ? ` (${n.attempts} tries)` : ""}</p> : null}

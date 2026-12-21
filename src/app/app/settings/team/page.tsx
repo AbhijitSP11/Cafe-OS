@@ -22,7 +22,7 @@ export default async function TeamPage() {
   return (
     <>
       <PageHeader title="Team" description="Kitchen staff can see orders and update preparation. They can't approve payments or change settings." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem] *:min-w-0">
         <Card>
           <CardHeader><CardTitle>Members</CardTitle></CardHeader>
           <CardContent className="overflow-x-auto">

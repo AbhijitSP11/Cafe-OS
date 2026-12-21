@@ -8,10 +8,11 @@ import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { getTenantTimezone } from "@/lib/tenant-settings";
-import { formatDateTime, formatTime } from "@/lib/dates";
+import { formatDateTime, formatSlotTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
 import { reasonLabel } from "@/lib/orders";
 import { signedProofUrls } from "@/lib/payments/proofs";
+import { formatPhone } from "@/lib/utils";
 import { ReviewActions } from "./review-actions";
 
 export const metadata = { title: "Payments" };
@@ -127,7 +128,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/app/pay
                               {" · "}{order?.customer_name ?? "—"}
                             </p>
                             <p className="text-xs tabular-nums text-muted-foreground">
-                              {order?.customer_phone} · {order ? <span className="capitalize">{order.fulfilment_method}</span> : null} {order ? formatTime(order.slot_starts_at, tz) : ""}
+                              {formatPhone(order?.customer_phone)} · {order ? <span className="capitalize">{order.fulfilment_method}</span> : null} {order ? formatSlotTime(order.slot_starts_at, tz) : ""}
                             </p>
                           </div>
                         </div>
@@ -183,7 +184,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/app/pay
                           <img src={url} alt={`Payment screenshot for order #${order?.order_number ?? ""}`} className="h-56 w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02] md:h-64" />
                         </a>
                       ) : (
-                        <div className="grid h-24 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground md:h-64">
+                        <div className="grid h-20 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground md:h-full md:min-h-32">
                           <span className="flex flex-col items-center gap-1"><ImageOff className="size-4" aria-hidden />No screenshot</span>
                         </div>
                       )}

@@ -48,3 +48,12 @@ export function addDays(date: string, days: number) {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+
+/** A slot's start time, with "Tomorrow" or the date when it isn't today in the business's timezone. */
+export function formatSlotTime(iso: string | Date, timeZone: string, now = new Date()) {
+  const day = todayInTimezone(timeZone, new Date(iso));
+  const today = todayInTimezone(timeZone, now);
+  if (day === today) return formatTime(iso, timeZone);
+  if (day === addDays(today, 1)) return `Tomorrow, ${formatTime(iso, timeZone)}`;
+  return formatDateTime(iso, timeZone);
+}

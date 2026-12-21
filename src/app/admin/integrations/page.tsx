@@ -39,7 +39,7 @@ export default async function IntegrationsPage() {
   return (
     <>
       <PageHeader title="Integrations" description="Deployment configuration, the WhatsApp webhook and each business's connection." />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 *:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Configuration</CardTitle>

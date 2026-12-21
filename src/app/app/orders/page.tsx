@@ -10,8 +10,9 @@ import { PageHeader } from "@/components/app/shell";
 import { requireTenant } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { getTenantTimezone } from "@/lib/tenant-settings";
-import { formatDateTime, formatTime } from "@/lib/dates";
+import { formatDateTime, formatSlotTime } from "@/lib/dates";
 import { formatPaise } from "@/lib/money";
+import { formatPhone } from "@/lib/utils";
 import { OPEN_STATUSES, ORDER_STATUSES, ORDER_STATUS_LABEL } from "@/lib/orders";
 
 export const metadata = { title: "Orders" };
@@ -68,12 +69,12 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
           active={filter}
           items={FILTERS.map((f) => ({ key: f.key, label: f.label, href: `/app/orders?status=${f.key}${q ? `&q=${encodeURIComponent(q)}` : ""}` }))}
         />
-        <form className="flex gap-2">
+        <form className="flex w-full gap-2 sm:w-auto">
           <input type="hidden" name="status" value={filter} />
           <label htmlFor="q" className="sr-only">Search orders</label>
-          <div className="relative">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input id="q" name="q" defaultValue={q} placeholder="Order #, name or phone" className="w-64 pl-9" />
+            <Input id="q" name="q" defaultValue={q} placeholder="Order #, name or phone" className="w-full pl-9 sm:w-64" />
           </div>
           <Button variant="outline" type="submit">Search</Button>
         </form>
@@ -85,7 +86,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
               <tr>
                 <th className="px-5 py-3">Order</th>
                 <th className="font-medium">Customer</th>
-                <th className="font-medium">Slot</th>
+                <th className="hidden font-medium sm:table-cell">Slot</th>
                 <th className="font-medium">Status</th>
                 <th className="pr-5 text-right font-medium">Total</th>
               </tr>
@@ -102,11 +103,11 @@ export default async function OrdersPage({ searchParams }: PageProps<"/app/order
                       <InitialsAvatar label={o.customer_name ?? o.customer_phone} />
                       <div className="min-w-0">
                         <p className="truncate">{o.customer_name ?? "—"}</p>
-                        <p className="text-xs tabular-nums text-muted-foreground">{o.customer_phone}</p>
+                        <p className="text-xs tabular-nums text-muted-foreground">{formatPhone(o.customer_phone)}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3"><span className="capitalize">{o.fulfilment_method}</span><p className="text-xs text-muted-foreground">{formatTime(o.slot_starts_at, tz)}</p></td>
+                  <td className="hidden py-3 sm:table-cell"><span className="capitalize">{o.fulfilment_method}</span><p className="text-xs text-muted-foreground">{formatSlotTime(o.slot_starts_at, tz)}</p></td>
                   <td><OrderStatusBadge status={o.status} /></td>
                   <td className="pr-5 text-right font-medium tabular-nums">{formatPaise(o.total_paise)}</td>
                 </tr>
